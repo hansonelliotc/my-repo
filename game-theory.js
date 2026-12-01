@@ -704,22 +704,22 @@ class Game {
         else this.quad_temp = val;
     }
 
-    // set matrices(val) {
-    //     val[0] = val[0].map(x => Math.max(Math.min(x,6)),0);
-    //     val[1] = val[1].map(x => Math.max(Math.min(x,6)),0);
-    //     const coords1 = this.#matrix_to_xb(val[0],this.#ranks(val[0]));
-    //     this.#x1 = ((coords1[0] + this.#offset1)*this.#flip1 + 12) % 6;
-    //     this.#b1 = coords1[1];
-    //     const coords2 = this.#matrix_to_xb(flip(val[1]),flip(this.#ranks(val[1])));
-    //     this.#x2 = ((coords2[0] + this.#offset2)*this.#flip2 + 12) % 6;
-    //     this.#b2 = coords2[1];
-    //     this.#row_matrix = val[0];
-    //     this.#col_matrix = val[1];
-    //     this.#row_ranks = this.#ranks(this.#row_matrix);
-    //     this.#col_ranks = this.#ranks(this.#col_matrix);
-    //     this.#update_quadrant();
-    //     this.#clear();
-    // }
+    set matrices(val) {
+        val[0] = val[0].map(x => Math.max(Math.min(x,6)),0);
+        val[1] = val[1].map(x => Math.max(Math.min(x,6)),0);
+        const coords1 = this.#matrix_to_xb(val[0],this.#ranks(val[0]));
+        this.#x1 = ((coords1[0] + this.#offset1)*this.#flip1 + 12) % 6;
+        this.#b1 = coords1[1];
+        const coords2 = this.#matrix_to_xb(flip(val[1]),flip(this.#ranks(val[1])));
+        this.#x2 = ((coords2[0] + this.#offset2)*this.#flip2 + 12) % 6;
+        this.#b2 = coords2[1];
+        this.#row_matrix = val[0];
+        this.#col_matrix = val[1];
+        this.#row_ranks = this.#ranks(this.#row_matrix);
+        this.#col_ranks = this.#ranks(this.#col_matrix);
+        this.#update_quadrant();
+        this.#clear();
+    }
 
     get row_mixed_return() {
         if (this.#row_mixed_return === undefined) {
@@ -3515,18 +3515,20 @@ function update() {
     // }
 
     if (enRoute) {
-        animTime++;
         // game.coord_3 = animTime/animationFrames*destination[2] + (1 - animTime/animationFrames)*startPoint[2];
         // game.coord_4 = animTime/animationFrames*destination[3] + (1 - animTime/animationFrames)*startPoint[3];
         // game.coord_1 = fromNearestRed(startPoint[4], (animTime/animationFrames*destination[0] + (1 - animTime/animationFrames)*startPoint[0])/(6 - game.coord_3));
         // game.coord_2 = fromNearestRed(startPoint[5], (animTime/animationFrames*destination[1] + (1 - animTime/animationFrames)*startPoint[1])/(6 - game.coord_4));
-        const ratio = animTime/animationFrames;
-        game.matrices = [
-            destination[0].map((x,i) => x*ratio + startPoint[0][i]*(1-ratio)),
-            destination[1].map((x,i) => x*ratio + startPoint[1][i]*(1-ratio))
-        ];
+        const ratio = (animTime+0.5)/animationFrames;
+        // game.matrices = [
+        //     destination[0].map((x,i) => x*ratio + startPoint[0][i]*(1-ratio)),
+        //     destination[1].map((x,i) => x*ratio + startPoint[1][i]*(1-ratio))
+        // ];
+        game.row_matrix = destination[0].map((x,i) => x*ratio + startPoint[0][i]*(1-ratio));
+        game.col_matrix = destination[1].map((x,i) => x*ratio + startPoint[1][i]*(1-ratio));
         backgroundOutOfDate = true;
         updateRequired = true;
+        animTime++;
         if (animTime == animationFrames) {
             enRoute = false;
         }
@@ -5531,7 +5533,7 @@ function update() {
     // update canvas
     if (backgroundOutOfDate) { //  && viewMode != 0
         if ((dimensions()[0] != 1 && dimensions()[1] != 1 || !isMouseDown && !x1up && !x1down && !x2up && !x2down) && 
-            !draggingB1 && !draggingB2  && !b1up && !b1down && !b2up && !b2down && b1V == 0 && b2V == 0) {
+            !draggingB1 && !draggingB2  && !b1up && !b1down && !b2up && !b2down && b1V == 0 && b2V == 0 && !enRoute) {
             updateBigPicCanvas(false);
         } else {
             updateBigPicCanvas(true);
@@ -6678,14 +6680,14 @@ function growBox(e) {
     }
     const fullWidth = bigDiagram.getBoundingClientRect().width;
     const padding1 = 0.04*fullWidth;
-    const padding2 = 0.32*fullWidth;
+    const padding2 = 0.04*fullWidth;
     const width = fullWidth - padding1 - padding2;
     // const padding = 0.1*fullWidth;
     // const width = fullWidth - 2*padding;
     const relativeX = e.offsetX - padding1;
     const relativeY = e.offsetY - padding2;
-    const x = relativeX / width * 6;
-    const y = (1 - relativeY / width) * 6;
+    const x = relativeX / width * 12;
+    const y = (1 - relativeY / width) * 12;
 
     if (x <= 6 && x >= 0 && y <= 6 && y >= 0) {
         x1V = 0;
@@ -8373,7 +8375,7 @@ function updateBlueLines() {
         
         // update the ticks
         const tick_length = 12;
-        const tick_offset = 5;
+        const tick_offset = 8;
         const tick1 = document.getElementById("tick-1");
         const tick2 = document.getElementById("tick-2");
         const tick3 = document.getElementById("tick-3");
@@ -9905,7 +9907,7 @@ function render_background(picWidth,picHeight,picPadding1,picPadding2,low_res) {
 
     const high_res = low_res === undefined ? 
                      (dimensions()[0] != 1 && dimensions()[1] != 1 || !isMouseDown && !x1up && !x1down && !x2up && !x2down) && !dragging_temp && 
-                     !draggingB1 && !draggingB2 && !b1up && !b1down && !b2up && !b2down && b1V == 0 && b2V == 0 : !low_res;
+                     !draggingB1 && !draggingB2 && !b1up && !b1down && !b2up && !b2down && b1V == 0 && b2V == 0 && !enRoute : !low_res;
     // if (!high_res && viewMode != 0 && viewMode != 11) {
     //     valuesX = 6*Math.round(picWidth/30);
     //     valuesY = 6*Math.round(picHeight/30);
@@ -10582,4 +10584,4 @@ function toggle_player() {
 // dragging lines in balanced games
 // change how categories are displayed in the legend
 // add labels for the pictures
-// scale picture with relative scale
+// scale picture with relative scale (?)
