@@ -10585,3 +10585,5 @@ function toggle_player() {
 // change how categories are displayed in the legend
 // add labels for the pictures
 // scale picture with relative scale (?)
+// hide the ticks when the picture is small
+// toggle player should change the selected button
