@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<title>Exploring 2x2 Games</title>
+	<link rel="stylesheet" href="game-theory-stylesheet.css">
+	<!--<link rel="icon" type="image/x-icon" href="files/favicon.png">
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Libre Baskerville">-->
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+	<div id="content">
+		<!-- <h1 id="quad-header">Bad Quadrant</h1> -->
+		<h2 id="cell-name"></h2>
+		<p id="coordinates"></p>
+		<table id="matrices">
+			<!-- <tr>
+				<td style="text-align:center">
+					<table style="border:2px solid;margin:10px;display:inline-block">
+						<tr><td id="a1"></td><td id="b1"></td></tr>
+						<tr><td id="c1"></td><td id="d1"></td></tr>
+					</table>
+				</td>
+				<td style="text-align:center">
+					<table style="border:2px solid;margin:10px;display:inline-block">
+						<tr><td id="a2"></td><td id="b2"></td></tr>
+						<tr><td id="c2"></td><td id="d2"></td></tr>
+					</table>
+				</td>
+			</tr> -->
+			<tr>
+				<td style="text-align:center">
+					<!-- <table style="border:2px solid;margin:10px;display:inline-block">
+						<tr style="border-bottom:2px solid"><td id="a1"></td><td id="a2" style="border-right:2px solid black"></td><td id="b1"><td id="b2"></td></tr>
+						<tr><td id="c1"></td><td id="c2" style="border-right:2px solid black"></td><td id="d1"></td><td id="d2"></td></tr>
+					</table> -->
+					<table style="border:2px solid;margin:10px;display:inline-block">
+						<tr><td></td><td id="a2" style="border-right:2px solid black; background-color:#c4e0eb"></td><td><td style="background-color:#c4e0eb" id="b2"></td></tr>
+						<tr style="border-bottom:2px solid"><td id="a1" style="background-color:#fff3d0"></td><td style="border-right:2px solid black"></td><td style="background-color:#fff3d0" id="b1"><td></td></tr>
+						<tr><td></td><td id="c2" style="border-right:2px solid black; background-color:#c4e0eb"></td><td></td><td id="d2" style="background-color:#c4e0eb"></td></tr>
+						<tr><td id="c1" style="background-color:#fff3d0"></td><td style="border-right:2px solid black"></td><td id="d1" style="background-color:#fff3d0"></td><td></td></tr>
+					</table>
+				</td>
+				<!-- <td style="text-align:center">
+					<table style="border:2px solid;margin:10px;display:inline-block">
+						<tr><td id="a2"></td><td id="b2"></td></tr>
+						<tr><td id="c2"></td><td id="d2"></td></tr>
+					</table>
+				</td> -->
+			</tr>
+			<tr height="5vh" />
+		</table>
+		<div class="scrollable">
+			<table id="game-info">
+				<tr><td><b>Row Player</b></td><td><b>Column Player</b></td></tr>
+				<!-- <tr><td class="info-header" colspan="2">x,b coordinates</td></tr>
+				<tr><td><span id="x-row"></span>, <span id="b-row"></span></td><td><span id="x-col"></span>, <span id="b-col"></span></td></tr> -->
+				<tr><td class="info-header" colspan="2">x,t coordinates</td></tr>
+				<tr><td><span id="y-row"></span>, <span id="t-row"></span></td><td><span id="y-col"></span>, <span id="t-col"></span></td></tr>
+				<tr><td class="info-header" colspan="2">Equilibrium returns</td></tr>
+				<tr>
+					<td><b><span class="returns" id="row-return"></span></b></td>
+						<!-- <span id="row-return-mixed"></span></td> -->
+					<td><b><span class="returns" id="col-return"></span></b></td>
+						<!-- <span id="col-return-mixed"></span></td> -->
+				</tr>
+				<tr><td class="info-header" colspan="2">Bargaining returns<br>(backstop & threat point)</td></tr>
+				<tr><td>bs, tp</td> <td>bs, tp</td> </tr>
+				<tr>
+					<td><span class="row-header">NTU</span><b><span class="returns" id="row-return-bargaining-1"></span></b>, <b><span class="returns" id="row-return-bargaining-2"></span></b></td>
+					<td><span class="row-header">NTU</span><b><span class="returns" id="col-return-bargaining-1"></span></b>, <b><span class="returns" id="col-return-bargaining-2"></span></b></td>
+				</tr>
+				<tr>
+					<td><span class="row-header">TU</span><b><span class="returns" id="row-return-transferable"></span></b>, <b><span class="returns" id="row-return-coco"></span></b></td>
+					<td><span class="row-header">TU</span><b><span class="returns" id="col-return-transferable"></span></b>, <b><span class="returns" id="col-return-coco"></span></b></td>
+				</tr>
+			</table>
+			<table id="navigation">
+				<tr><td colspan="2"><h2>Relative Scale</h2></td></tr>
+				<tr><td colspan="2">
+					<!-- <div style="display:flex"> -->
+						<input id="exchange-slider" type="range" class="slider" min="0" max="12" step="0.01">
+						<!-- <span id="exchange-factor" style="padding:2px 5px">6.00</span>
+						<button style="width:50px;height:25px" onmousedown="reset_exchange()">Reset</button> -->
+					<!-- </div> -->
+				</td></tr>
+				<tr><td>Row's max = <span id="exchange-factor" style="padding:2px 5px">6.00</span></td><td><button onmousedown="reset_exchange()">Reset</button></td></tr>
+				<tr><td colspan="2"><h2>Discontinuous Operations</h2></td></tr>
+				<tr>
+					<td><button id="cross-blue-1" class="operation-button" onclick="crossBlue(true)" title="Flip the row player's biggest entries">Cross Row's blue (B<sub>r</sub>)</button></td>
+					<td><button id="cross-blue-2" class="operation-button" onclick="crossBlue(false)" title="Flip the column player's biggest entries">Cross Column's blue (B<sub>c</sub>)</button></td>
+				</tr>
+				<tr>
+					<td><button id="cross-green-1" class="operation-button" onclick="crossGreen(true)" title="Flip the row player's middle entries">Cross Row's green (G<sub>r</sub>)</button></td>
+					<td><button id="cross-green-2" class="operation-button" onclick="crossGreen(false)" title="Flip the column player's middle entries">Cross Column's green (G<sub>c</sub>)</button></td>
+				</tr>
+				<tr>
+					<td><button id="cross-red-1" class="operation-button" onclick="crossRed(true)" title="Flip the row player's smallest entries">Cross Row's red (R<sub>r</sub>)</button></td>
+					<td><button id="cross-red-2" class="operation-button" onclick="crossRed(false)" title="Flip the column player's smallest entries">Cross Column's red (R<sub>c</sub>)</button></td>
+				</tr>
+				<tr>
+					<td><button id="cross-tan-1" class="operation-button" onclick="crossTan(true)">Cross Row's tan (T<sub>r</sub>)</button></td>
+					<td><button id="cross-tan-2" class="operation-button" onclick="crossTan(false)">Cross Column's tan (T<sub>c</sub>)</button></td>
+				</tr>
+				<!-- <tr>
+					<td colspan="2"><button id="switch-players" onmousedown="wiggle(true)" title="Exchanges each player's matrix with the transpose of the other player's matrix">Switch the players</button></td>
+				</tr> -->
+				<!-- <tr>
+					<td><button id="wiggle-1" onmousedown="wiggle(true)" title="Flip both the row player's smallest and their biggest entries">Wiggle player one</button></td>
+					<td><button id="wiggle-2" onmousedown="wiggle(false)" title="Flip both the column player's smallest and their biggest entries">Wiggle player two</button></td>
+				</tr> -->
+				<tr><td colspan="2"><h2>D<sub>4</sub> Operations</h2></td></tr>
+				<tr>
+					<td><button id="negate-1" class="operation-button" onclick="negate(true)" title="Each entry in the row player's matrix is subtracted from 6.">Negate Row's matrix (N<sub>r</sub>)</button></td>
+					<td><button id="negate-2" class="operation-button" onclick="negate(false)" title="Each entry in the column player's matrix is subtracted from 6.">Negate Column's matrix (N<sub>c</sub>)</button></td>
+				</tr>
+				<tr>
+					<td><button id="switch-matrices" class="operation-button" onclick="switchMatrices()" title="Exchange the players' matrices">Exchange matrices (E)</button></td>
+				</tr>
+				<tr><td colspan="2"><h2>S<sub>4</sub> Operations</h2></td></tr>
+				<tr>
+					<td><button id="switch-rows" class="operation-button" onclick="switchRows()" title="The rows in the row player's matrix are switched.">Switch Row's rows (S<sub>r</sub>)</button></td>
+					<td><button id="switch-cols" class="operation-button" onclick="switchColumns(false)" title="The columns in the column player's matrix are switched.">Switch Column's columns (S<sub>c</sub>)</button></td>
+				</tr>
+				<tr>
+					<td><button id="flip-matrices" class="operation-button" onclick="flipMatrices()" title="Each player's matrix is flipped">Flip both matrices (F)</button></td>
+					<td><button id="rotate" class="operation-button" onclick="rotate()" title="Rotates each matrix's first, third, and fourth entries.">Cycle both matrices (C)</button></td>
+				</tr>
+				<!-- <tr height="10vh" />
+				<tr>
+					<td><button id="random-1" onmousedown="randomize(true)" title="Randomize the row player's matrix">Randomize player one</button></td>
+					<td><button id="random-2" onmousedown="randomize(false)" title="Randomize the column player's matrix">Randomize player two</button></td>
+				</tr> -->
+			</table>
+			<div id="view-modes">
+				<button class="mode-button" id="none-mode" onclick="changeViewMode(12)">None</button>
+				<button class="mode-button" id="quadrant-mode" onclick="changeViewMode(11)">Quadrant</button>
+				<button class="mode-button selected" id="regular-mode" onclick="changeViewMode(0)">Equilibria</button>
+				<button class="mode-button" id="coordination-mode" onclick="changeViewMode(7)">Correlation</button>
+				<!-- <div style="padding:1vh"></div> -->
+				<h2>Returns to Row Player</h2>
+				<span><button class="mode-button" id="mode-button-1-row" onclick="changeViewMode(18,true)" oncontextmenu="change_mode_b(1,true);return false;">Non-Cooperative</button></span>
+				<span><button class="mode-button" id="mode-button-2-row" style="display:none; color:#080" onclick="changeViewMode(19,true)" oncontextmenu="change_mode_b(2,true);return false;">Non-Cooperative 2</button></span>
+				<!-- <span><button class="quarter-mode-button" id="return-mode-2r" onclick="changeViewMode(18,true,2,true)">R</button></span><span><button class="mode-button half-mode-button" id="return-mode-2" onclick="changeViewMode(1)">Equilibrium</button></span><span><button class="quarter-mode-button" id="return-mode-2c" onclick="changeViewMode(18,true,2,false)">C</button></span><br>
+				<span><button class="quarter-mode-button" id="return-mode-13r" onclick="changeViewMode(18,true,13,true)">R</button></span><span><button class="mode-button half-mode-button" id="return-mode-1" onclick="changeViewMode(13)">Equilibrium (mixed)</button></span><span><button class="quarter-mode-button" id="return-mode-13c" onclick="changeViewMode(18,true,13,false)">C</button></span><br>
+				<span><button class="quarter-mode-button" id="return-mode-16r" onclick="changeViewMode(18,true,16,true)">R</button></span><span><button class="mode-button half-mode-button" id="random-mode" onclick="changeViewMode(16)">Random</button></span><span><button class="quarter-mode-button" id="return-mode-16a" onclick="changeViewMode(18,true,16,false)">C</button></span><br>
+				<span><button class="quarter-mode-button" id="return-mode-17r" onclick="changeViewMode(18,true,17,true)">R</button></span><span><button class="mode-button half-mode-button" id="max-mean-mode" onclick="changeViewMode(17)">Max Mean</button></span><span><button class="quarter-mode-button" id="return-mode-17a" onclick="changeViewMode(18,true,17,false)">C</button></span> -->
+				<span><button class="mode-button half-mode-button" id="mode-button-3-row" onclick="changeViewMode(14)" oncontextmenu="change_mode_b(3,true);return false;">Row first</button></span><span><button class="mode-button half-mode-button" id="mode-button-4-row" onclick="changeViewMode(15)" oncontextmenu="change_mode_b(4,true);return false;">Column first</button></span>
+				<span><button class="mode-button half-mode-button" id="mode-button-5-row" onclick="changeViewMode(9)" oncontextmenu="change_mode_b(5,true);return false;">Backstop</button></span><span><button class="mode-button half-mode-button" id="mode-button-6-row" onclick="changeViewMode(10)" oncontextmenu="change_mode_b(6,true);return false;">Var. threat point</button></span>
+				<!-- <span><button class="mode-button half-mode-button" id="mode-button-6-row" onclick="changeViewMode(10)" oncontextmenu="change_mode_b(6,true);return false;">Threat point</button></span> -->
+				<span><button class="mode-button half-mode-button" id="mode-button-7-row" onclick="changeViewMode(2)" oncontextmenu="change_mode_b(7,true);return false;">Backstop NTU</button></span><span><button class="mode-button half-mode-button" id="mode-button-8-row" onclick="changeViewMode(3)" oncontextmenu="change_mode_b(8,true);return false;">Threat point NTU</button></span>
+				<span><button class="mode-button half-mode-button" id="mode-button-9-row" onclick="changeViewMode(4)" oncontextmenu="change_mode_b(9,true);return false;">Backstop TU</button></span><span><button class="mode-button half-mode-button" id="mode-button-10-row" onclick="changeViewMode(5)" oncontextmenu="change_mode_b(10,true);return false;">Threat point TU</button></span>
+				<!-- <div style="padding:1vh"></div> -->
+				<h2>Returns to Column Player</h2>
+				<button class="mode-button" id="mode-button-1-col" onclick="changeViewMode(18,false)" oncontextmenu="change_mode_b(1,false);return false;">Non-Cooperative</button>
+				<button class="mode-button" id="mode-button-2-col" style="display:none; color:#080" onclick="changeViewMode(19,false)" oncontextmenu="change_mode_b(2,false);return false;">Non-Cooperative 2</button>
+				<!-- <span><button class="mode-button half-mode-button" id="return-mode-2-col" onclick="changeViewMode(1,false)">Equilibrium</button></span><span><button class="mode-button half-mode-button" id="return-mode-1-col" onclick="changeViewMode(13,false)">Equilibrium (mixed)</button></span> -->
+				<span><button class="mode-button half-mode-button" id="mode-button-3-col" onclick="changeViewMode(14,false)" oncontextmenu="change_mode_b(3,false);return false;">Row first</button></span><span><button class="mode-button half-mode-button" id="mode-button-4-col" onclick="changeViewMode(15,false)" oncontextmenu="change_mode_b(4,false);return false;">Column first</button></span>
+				<!-- <span><button class="mode-button half-mode-button" id="random-mode-col" onclick="changeViewMode(16,false)">Random</button></span><span><button class="mode-button half-mode-button" id="max-mean-mode-col" onclick="changeViewMode(17,false)">Max mean</button></span> -->
+				<span><button class="mode-button half-mode-button" id="mode-button-5-col" onclick="changeViewMode(9,false)" oncontextmenu="change_mode_b(5,false);return false;">Backstop</button></span><span><button class="mode-button half-mode-button" id="mode-button-6-col" onclick="changeViewMode(10,false)" oncontextmenu="change_mode_b(6,false);return false;">Var. threat point</button></span>
+				<span><button class="mode-button half-mode-button" id="mode-button-7-col" onclick="changeViewMode(2,false)" oncontextmenu="change_mode_b(7,false);return false;">Backstop NTU</button></span><span><button class="mode-button half-mode-button" id="mode-button-8-col" onclick="changeViewMode(3,false)" oncontextmenu="change_mode_b(8,false);return false;">Threat point NTU</button></span>
+				<span><button class="mode-button half-mode-button" id="mode-button-9-col" onclick="changeViewMode(4,false)" oncontextmenu="change_mode_b(9,false);return false;">Backstop TU</button></span><span><button class="mode-button half-mode-button" id="mode-button-10-col" onclick="changeViewMode(5,false)" oncontextmenu="change_mode_b(10,false);return false;">Threat point TU</button></span>
+				<div style="padding:1vh"></div>
+				<button class="mode-button" id="transferable-mode" onclick="changeViewMode(6)" oncontextmenu="change_mode_b(11,true);return false;">Max total</button>
+				<div style="padding:1vh"></div>
+				<h2>Non-Cooperative Strategies</h2>
+				<div><span style="display:inline-block;width:10vw;">Row</span><span style="display:inline-block;width:10vw;">Column</span></div>
+				<span><button class="quarter-mode-button non-cooperative-button-row selected" id="non-cooperative-strat-1-row" onclick="change_strategy_row_1(1)">Eq</button></span><span><button class="quarter-mode-button non-cooperative-button-row" id="non-cooperative-strat-2-row" onclick="change_strategy_row_1(2)">Eq (m)</button></span><span><button class="quarter-mode-button non-cooperative-button-col selected" id="non-cooperative-strat-1-col" onclick="change_strategy_col_1(1)">Eq</button></span><span><button class="quarter-mode-button non-cooperative-button-col" id="non-cooperative-strat-2-col" onclick="change_strategy_col_1(2)">Eq (m)</button></span><br>
+				<span><button class="quarter-mode-button non-cooperative-button-row" id="non-cooperative-strat-3-row" onclick="change_strategy_row_1(3)">Eq (+)</button></span><span><button class="quarter-mode-button non-cooperative-button-row" id="non-cooperative-strat-4-row" onclick="change_strategy_row_1(4)">Eq (-)</button></span><span><button class="quarter-mode-button non-cooperative-button-col" id="non-cooperative-strat-3-col" onclick="change_strategy_col_1(3)">Eq (+)</button></span><span><button class="quarter-mode-button non-cooperative-button-col" id="non-cooperative-strat-4-col" onclick="change_strategy_col_1(4)">Eq (-)</button></span><br>
+				<span><button class="quarter-mode-button non-cooperative-button-row" id="non-cooperative-strat-5-row" onclick="change_strategy_row_1(5)">Random</button></span><span><button class="quarter-mode-button non-cooperative-button-row" id="non-cooperative-strat-6-row" onclick="change_strategy_row_1(6)">Max mean</button></span><span><button class="quarter-mode-button non-cooperative-button-col" id="non-cooperative-strat-5-col" onclick="change_strategy_col_1(5)">Random</button></span><span><button class="quarter-mode-button non-cooperative-button-col" id="non-cooperative-strat-6-col" onclick="change_strategy_col_1(6)">Max mean</button></span><br>
+				<span><button class="quarter-mode-button non-cooperative-button-row" id="non-cooperative-strat-7-row" onclick="change_strategy_row_1(7)">Golden</button></span><span><button class="quarter-mode-button non-cooperative-button-row" id="non-cooperative-strat-8-row" onclick="change_strategy_row_1(8)">Anti-gold</button></span><span><button class="quarter-mode-button non-cooperative-button-col" id="non-cooperative-strat-7-col" onclick="change_strategy_col_1(7)">Golden</button></span><span><button class="quarter-mode-button non-cooperative-button-col" id="non-cooperative-strat-8-col" onclick="change_strategy_col_1(8)">Anti-gold</button></span><br>
+				<div style="padding:1vh"></div>
+				<h2>Right-Click Function</h2>
+				<span><button class="mode-button half-mode-button selected" id="differences-button" onclick="average_returns(false)">Differences</button></span><span><button class="mode-button half-mode-button" id="averages-button" onclick="average_returns(true)">Averages</button></span>
+				<!-- <button class="mode-button" id="custom-mode" onclick="changeViewMode(8)">Difference</button>
+				<p id="custom-options">
+					<select name="Choice 1" id="view-custom-1">
+						<option value="returns">Row's equilibrium returns</option>
+						<option value="returns-mixed">Row's equilibrium returns (using mixed)</option>
+						<option value="returns-bargaining-bs">Row's backstop NTU</option>
+						<option value="returns-bargaining-tp">Row's threat point NTU</option>
+						<option value="returns-shapley">Row's backstop TU</option>
+						<option value="returns-coco">Row's threat point TU</option>
+						<option value="returns-row-first">Row's return when row goes first</option>
+						<option value="returns-col-first">Row's return when column goes first</option>
+						<option value="returns-col">Column's equilibrium returns</option>
+						<option value="returns-mixed-col">Column's equilibrium returns (using mixed)</option>
+						<option value="returns-bargaining-bs-col">Column's backstop NTU</option>
+						<option value="returns-bargaining-tp-col">Column's threat point NTU</option>
+						<option value="returns-shapley-col">Column's backstop TU</option>
+						<option value="returns-coco-col">Column's threat point TU</option>
+						<option value="returns-row-first-col">Column's return when row goes first</option>
+						<option value="returns-col-first-col">Column's return when column goes first</option>
+						<option value="returns-max-total">Max total</option>
+						<option value="backstop-row">Row's backstop</option>
+						<option value="threat-point-row">Row's threat point</option>
+						<option value="backstop-col">Column's backstop</option>
+						<option value="threat-point-col">Column's threat point</option>
+					</select>
+					<br>minus<br>
+					<select name="Choice 2" id="view-custom-2">
+						<option value="returns">Row's equilibrium returns</option>
+						<option value="returns-mixed">Row's equilibrium returns (using mixed)</option>
+						<option value="returns-bargaining-bs">Row's backstop NTU</option>
+						<option value="returns-bargaining-tp">Row's threat point NTU</option>
+						<option value="returns-shapley">Row's backstop TU</option>
+						<option value="returns-coco">Row's threat point TU</option>
+						<option value="returns-row-first">Row's return when row goes first</option>
+						<option value="returns-col-first">Row's return when column goes first</option>
+						<option value="returns-col">Column's equilibrium returns</option>
+						<option value="returns-mixed-col">Column's equilibrium returns (using mixed)</option>
+						<option value="returns-bargaining-bs-col">Column's backstop NTU</option>
+						<option value="returns-bargaining-tp-col">Column's threat point NTU</option>
+						<option value="returns-shapley-col">Column's backstop TU</option>
+						<option value="returns-coco-col">Column's threat point TU</option>
+						<option value="returns-row-first-col">Column's return when row goes first</option>
+						<option value="returns-col-first-col">Column's return when column goes first</option>
+						<option value="returns-max-total">Max total</option>
+						<option value="backstop-row">Row's backstop</option>
+						<option value="threat-point-row">Row's threat point</option>
+						<option value="backstop-col">Column's backstop</option>
+						<option value="threat-point-col">Column's threat point</option>
+					</select>
+				</p> -->
+			</div>
+			<div id="controls">
+				<p>
+					<strong>Using the keyboard</strong><br>
+					The arrow keys change x<sub>1</sub> and x<sub>2</sub>.<br>
+					The WASD keys change t<sub>1</sub> and t<sub>2</sub>.<br>
+					Hold SHIFT while doing the above to apply velocity.<br>
+					Press SPACE to reset all velocities to zero.<br>
+					Press R to go to a random game.<br>
+					Press C to go to the nearest centroidal game.<br>
+					Press V to view all bargaining returns in the large game diagram.
+				</p>
+				<p>There are four other ways to change the current game:</p>
+				<p>1. Click or drag in the main figure (left).</p>
+				<p>2. Click or drag in the global figure (top right).</p>
+				<p>3. Use the buttons in the Navigation tab.</p>
+				<p>4. Click in the large diagram (bottom right) to go to a nearby extremal game.</p>
+			</div>
+			<div id="notable-games">
+				<table style="width:inherit">
+					<tr><td colspan="2"><h2>Notable centroids</h2></td></tr>
+					<tr>
+						<td><button onmousedown="goTo(3.5,3.5,2,2,3)">Prisoners' dilemma</button></td>
+						<td><button onmousedown="goTo(2.5,2.5,2,2,3)">Chicken</button></td>
+					</tr>
+					<tr>
+						<td><button onmousedown="goTo(0.5,0.5,2,2,3)">Battle of the sexes</button></td>
+						<td><button onmousedown="goTo(2.5,2.5,2,2,1)">Stag hunt</button></td>
+					</tr>
+					<!-- <tr><td colspan="2"><h2>Hotspots</h2></td></tr>
+					<tr>
+						<td><button onmousedown="goTo(5,3,0,0,1)">Confident-lucky</button></td>
+						<td><button onmousedown="goTo(5,3,0,0,3)">Confident-unlucky</button></td>
+					</tr>
+					<tr>
+						<td><button onmousedown="goTo(3,5,0,0,1)">Lucky-confident</button></td>
+						<td><button onmousedown="goTo(3,5,0,0,3)">Unlucky-confident</button></td>
+					</tr>
+					<tr>
+						<td><button onmousedown="goTo(1,1,0,0,1)">Pure coordination</button></td>
+						<td><button onmousedown="goTo(1,1,0,0,2)">Odds and evens</button></td>
+					</tr>
+					<tr><td colspan="2"><h2>Squarespots</h2></td></tr>
+					<tr>
+						<td><button onmousedown="goTo(5,5,0,0,3)">Confident-confident</button></td>
+						<td><button onmousedown="goTo(3,3,0,0,3)">Helpless-helpless</button></td>
+					</tr>
+					<tr>
+						<td><button onmousedown="goTo(5,1,0,0,3)">Confident-anxious</button></td>
+						<td><button onmousedown="goTo(1,5,0,0,3)">Anxious-confident</button></td>
+					</tr>
+					<tr>
+						<td><button onmousedown="goTo(1,3,0,0,3)">Anxious-helpless</button></td>
+						<td><button onmousedown="goTo(3,1,0,0,3)">Helpless-anxious</button></td>
+					</tr>
+					<tr><td colspan="2"><h2>Poles</h2></td></tr>
+					<tr>
+						<td><button onmousedown="goTo(3,3,6,6,2)">Row pole</button></td>
+						<td><button onmousedown="goTo(3,3,6,6,1)">Good pole</button></td>
+					</tr>
+					<tr>
+						<td><button onmousedown="goTo(3,3,6,6,3)">Bad pole</button></td>
+						<td><button onmousedown="goTo(3,3,6,6,4)">Column pole</button></td>
+					</tr> -->
+					<!-- <tr><td colspan="2"><h2>Zero sum</h2></td></tr>
+					<tr>
+						<td><button onmousedown="goToZeroSum(3,1)">Bad (row advantage)</button></td>
+						<td><button onmousedown="goToZeroSum(3,2)">Bad (column advantage)</button></td>
+					</tr>
+					<tr>
+						<td><button onmousedown="goToZeroSum(2,1)">Row (pure)</button></td>
+						<td><button onmousedown="goToZeroSum(2,2)">Row (mixed)</button></td>
+					</tr>
+					<tr>
+						<td><button onmousedown="goToZeroSum(4,1)">Column (pure)</button></td>
+						<td><button onmousedown="goToZeroSum(4,2)">Column (mixed)</button></td>
+					</tr> -->
+					<tr><td colspan="2"><h2>Alibi centroids</h2></td></tr>
+					<tr>
+						<td><button onmousedown="goTo(3.5,2.5,2,2,2)">Row 1</button></td>
+						<td><button onmousedown="goTo(2.5,3.5,2,2,4)">Column 1</button></td>
+					</tr>
+					<tr>
+						<td><button onmousedown="goTo(3.5,1.5,2,2,2)">Row 2</button></td>
+						<td><button onmousedown="goTo(1.5,3.5,2,2,4)">Column 2</button></td>
+					</tr>
+					<tr>
+						<td><button onmousedown="goTo(3.5,0.5,2,2,2)">Row 3</button></td>
+						<td><button onmousedown="goTo(0.5,3.5,2,2,4)">Column 3</button></td>
+					</tr>
+				</table>
+				<table cellspacing="0" id="degenerate-games" style="width:inherit">
+					<tr>
+						<td id="degen-game-13d" class="degen-game" onmousedown="goTo(0,0,6,0,2)">13d</td>
+						<td id="degen-game-13r" class="degen-game" onmousedown="goTo(0,2,6,0,3)">13r</td>
+						<td id="degen-game-C3-" class="degen-game" onmousedown="goTo(3,0,0,0,3)">C3-</td>
+						<td id="degen-game-D3-" class="degen-game" onmousedown="goTo(1,4,0,0,3)">D3-</td>
+						<td id="degen-game-R3-" class="degen-game" onmousedown="goTo(5,2,0,0,3)">R3-</td>
+						<td id="degen-game-33r" class="degen-game" onmousedown="goTo(2,4,0,0,3)">33r</td>
+						<td id="degen-game-33d" class="degen-game" onmousedown="goTo(2,0,0,0,3)">33d</td>
+					</tr>
+					<tr>
+						<td id="degen-game-13c" class="degen-game" onmousedown="goTo(0,0,6,0,3)">13c</td>
+						<td id="degen-game-13s" class="degen-game" onmousedown="goTo(0,4,6,0,3)">13s</td>
+						<td id="degen-game-C3+" class="degen-game" onmousedown="goTo(3,2,0,0,3)">C3+</td>
+						<td id="degen-game-D3+" class="degen-game" onmousedown="goTo(1,0,0,0,3)">D3+</td>
+						<td id="degen-game-R3+" class="degen-game" onmousedown="goTo(5,0,0,0,3)">R3+</td>
+						<td id="degen-game-33s" class="degen-game" onmousedown="goTo(0,0,0,0,3)">33s</td>
+						<td id="degen-game-33c" class="degen-game" onmousedown="goTo(4,2,0,0,3)">33c</td>
+					</tr>
+					<tr>
+						<td id="degen-game-1C-" class="degen-game" onmousedown="goTo(0,5,6,0,3)">1C-</td>
+						<td id="degen-game-1C+" class="degen-game" onmousedown="goTo(0,5,6,0,2)">1C+</td>
+						<td>
+							<span id="degen-game-CC+" class="degen-game" onmousedown="goTo(3,5,0,0,1)">CC+</span><br>
+							<span id="degen-game-CC-" class="degen-game" onmousedown="goTo(3,5,0,0,3)">CC-</span>
+						</td>
+						<td id="degen-game-DC" class="degen-game" onmousedown="goTo(1,5,0,0,3)">DC</td>
+						<td id="degen-game-RC" class="degen-game" onmousedown="goTo(5,5,0,0,3)">RC</td>
+						<td id="degen-game-3C+" class="degen-game" onmousedown="goTo(0,5,0,0,3)">3C+</td>
+						<td id="degen-game-3C-" class="degen-game" onmousedown="goTo(2,5,0,0,3)">3C-</td>
+					</tr>
+					<tr>
+						<td id="degen-game-1D-" class="degen-game" onmousedown="goTo(0,1,6,0,4)">1D-</td>
+						<td id="degen-game-1D+" class="degen-game" onmousedown="goTo(0,1,6,0,3)">1D+</td>
+						<td id="degen-game-CD" class="degen-game" onmousedown="goTo(3,1,0,0,3)">CD</td>
+						<td>
+							<span id="degen-game-DD+" class="degen-game" onmousedown="goTo(1,1,0,0,3)">DD+</span><br>
+							<span id="degen-game-DD-" class="degen-game" onmousedown="goTo(1,1,0,0,2)">DD-</span>
+						</td>
+						<td id="degen-game-RD" class="degen-game" onmousedown="goTo(5,1,0,0,3)">RD</td>
+						<td id="degen-game-3D+" class="degen-game" onmousedown="goTo(0,1,0,0,3)">3D+</td>
+						<td id="degen-game-3D-" class="degen-game" onmousedown="goTo(4,1,0,0,3)">3D-</td>
+					</tr>
+					<tr>
+						<td id="degen-game-1R-" class="degen-game" onmousedown="goTo(0,3,6,0,3)">1R-</td>
+						<td id="degen-game-1R+" class="degen-game" onmousedown="goTo(0,3,6,0,4)">1R+</td>
+						<td id="degen-game-CR" class="degen-game" onmousedown="goTo(3,3,0,0,3)">CR</td>
+						<td id="degen-game-DR" class="degen-game" onmousedown="goTo(1,3,0,0,3)">DR</td>
+						<td>
+							<span id="degen-game-RR+" class="degen-game" onmousedown="goTo(5,3,0,0,1)">RR+</span><br>
+							<span id="degen-game-RR-" class="degen-game" onmousedown="goTo(5,3,0,0,3)">RR-</span>
+						</td>
+						<td id="degen-game-3R+" class="degen-game" onmousedown="goTo(2,3,0,0,3)">3R+</td>
+						<td id="degen-game-3R-" class="degen-game" onmousedown="goTo(4,3,0,0,3)">3R-</td>
+					</tr>
+					<tr>
+						<td id="degen-game-11-2" class="degen-game" onmousedown="goTo(0,0,6,6,2)">11c</td>
+						<td id="degen-game-11-1" class="degen-game" onmousedown="goTo(0,0,6,6,1)">11s</td>
+						<td id="degen-game-C1+" class="degen-game" onmousedown="goTo(3,0,0,6,2)">C1+</td>
+						<td id="degen-game-D1+" class="degen-game" onmousedown="goTo(1,0,0,6,3)">D1+</td>
+						<td id="degen-game-R1+" class="degen-game" onmousedown="goTo(5,0,0,6,4)">R1+</td>
+						<td id="degen-game-31s" class="degen-game" onmousedown="goTo(4,0,0,6,3)">31s</td>
+						<td id="degen-game-31c" class="degen-game" onmousedown="goTo(2,0,0,6,3)">31c</td>
+					</tr>
+					<tr>
+						<td id="degen-game-11-3" class="degen-game" onmousedown="goTo(0,0,6,6,3)">11d</td>
+						<td id="degen-game-11-4" class="degen-game" onmousedown="goTo(0,0,6,6,4)">11r</td>
+						<td id="degen-game-C1-" class="degen-game" onmousedown="goTo(3,0,0,6,3)">C1-</td>
+						<td id="degen-game-D1-" class="degen-game" onmousedown="goTo(1,0,0,6,2)">D1-</td>
+						<td id="degen-game-R1-" class="degen-game" onmousedown="goTo(5,0,0,6,3)">R1-</td>
+						<td id="degen-game-31r" class="degen-game" onmousedown="goTo(0,0,0,6,3)">31r</td>
+						<td id="degen-game-31d" class="degen-game" onmousedown="goTo(4,0,0,6,1)">31d</td>
+					</tr>
+				</table>
+				<!-- <p>
+					<em>Notable centroids</em> are the standard examples from a few of the most famous cells.
+				</p>
+				<p>
+					<em>Hotspots</em> are points where crossing each player's blue boundary results in returning to the same point.
+					Along with the <em>squarespots</em>, they are the only games whose matrices contain two zeros and two sixes.
+				</p>
+				<p>
+					<em>Squarespots</em> are named for the shape of their diagrams.
+					Incidentally, they are the only games such that each of them appears in all four quadrants at the same coordinates.
+				</p>
+				<p>
+					<em>Poles</em> are the only games whose matrices contain three zeros and one six.
+				</p>
+				<p>
+					<em>Zero sum</em> games (also called constant sum games) are games where the players' total returns are constant.
+					Given coordinates b<sub>1</sub> and b<sub>2</sub>, there are either six or zero nondegenerate constant sum games in our space.
+					The buttons above navigate to these six games using the currents values b<sub>1</sub> and b<sub>2</sub>.
+					When either b<sub>1</sub> or b<sub>2</sub> becomes zero, the six constant sum games become three degenerate constant sum games.
+				</p>
+				<p>
+					<em>Alibi centroids</em> are the standard examples from the six "alibi cells" of the prisoners' dilemma.
+					"Row 1" and "Column 1" are exceptionally similar to the prisoners' dilemma.
+				</p> -->
+			</div>
+			<table id="advanced-settings">
+				<tr><td colspan="2"><h2>Global Picture</h2></td></tr>
+				<tr>
+					<td><button id="all-zones-button" class="zone-button selected" onmousedown="change_big_pic(true)">Show all zones</button></td>
+					<td><button id="one-zone-button" class="zone-button" onmousedown="change_big_pic(false)">Show one zone</button></td>
+				</tr>
+				<tr><td colspan="2"><h2>Show Diagrams</h2></td></tr>
+				<tr>
+					<td><button class="show-diagrams" id="fix-image-button-0" onmousedown="hideGame()">Hide game</button></td>
+					<td><button class="show-diagrams selected" id="fix-image-button-1" onmousedown="fixImage(false)">Show one game</button></td>
+				</tr>
+				<tr>
+					<td><button class="show-diagrams" id="fix-image-button-2" onmousedown="more_games()">Show more games</button></td>
+					<td><button class="show-diagrams" id="fix-image-button-3" onmousedown="fixImage(true)">Show 36 games</button></td>
+				</tr>
+				<!-- <tr><td colspan="2"><h2>Slicing Method</h2></td></tr>
+				<tr>
+					<td><button id="alt-image-button-2" onmousedown="altImage(true)" class="selected">Temperature slices</button></td>
+					<td><button id="alt-image-button-1" onmousedown="altImage(false)">Blueness slices</button></td>
+				</tr> -->
+				<tr><td colspan="2"><h2>Supplementary Features</h2></td></tr>
+				<tr>
+					<td><button class="lines-opt-button" id="lines-opt-button-0" onmousedown="hideLines(0)">Hide lines</button></td>
+					<td><button class="lines-opt-button selected" id="lines-opt-button-1" onmousedown="hideLines(1)">Show lines</button></td>
+				</tr>
+				<tr>
+					<td><button class="lines-opt-button" id="lines-opt-button-2" onmousedown="hideLines(2)">Show windows</button></td>
+				</tr>
+				<tr><td colspan="2"><h2>Arrows</h2></td></tr>
+				<tr>
+					<td><button class="arrow-opt-button" id="arrow-opt-button-0" onmousedown="hideArrows(true)">Hide arrows</button></td>
+					<td><button class="arrow-opt-button selected" id="arrow-opt-button-1" onmousedown="hideArrows(false)">Show arrows</button></td>
+				</tr>
+				<tr><td colspan="2"><h2>Layout Convention</h2></td></tr>
+				<tr>
+					<td><button id="convention-2-inverted" class="convention-button selected" onmousedown="change_conventions(2,-1)">1 (green w/ symmetry)</button></td>
+					<!-- <td><button id="convention-2" class="convention-button" onmousedown="change_conventions(2,1)">+0 inverted</button></td> -->
+					<td><button id="convention-1-inverted" class="convention-button" onmousedown="change_conventions(1,-1)">2 (red)</button></td>
+					<!-- <td><button id="convention-1" class="convention-button" onmousedown="change_conventions(1,1)">+5 inverted</button></td> -->
+				</tr>
+				<tr>
+					<td><button id="convention-0-inverted" class="convention-button" onmousedown="change_conventions(0,-1)">3 (green w/ equilibria)</button></td>
+					<!-- <td><button id="convention-0" class="convention-button" onmousedown="change_conventions(0,1)">+4 inverted</button></td> -->
+					<td><button id="convention-5-inverted" class="convention-button" onmousedown="change_conventions(5,-1)">4 (red w/ symmetry)</button></td>
+					<!-- <td><button id="convention-5" class="convention-button" onmousedown="change_conventions(5,1)">+3 inverted</button></td> -->
+				</tr>
+				<tr>
+					<td><button id="convention-4-inverted" class="convention-button" onmousedown="change_conventions(4,-1)">5 (green)</button></td>
+					<!-- <td><button id="convention-4" class="convention-button" onmousedown="change_conventions(4,1)">+2 inverted</button></td> -->
+					<td><button id="convention-3-inverted" class="convention-button" onmousedown="change_conventions(3,-1)">6 (red w/ equilibria)</button></td>
+					<!-- <td><button id="convention-3" class="convention-button" onmousedown="change_conventions(3,1)">+6 inverted</button></td> -->
+				</tr>
+			</table>
+			<div style="height:15vh;width:inherit;"></div>
+		</div>
+	</div>
+	<div id="pictures">
+		<svg id="big-pic-container" width="40vh" height="40vh">
+			<svg id="big-picture" x="4vh" y="1vh" width="35vh" height="35vh">
+				<!-- <rect x="0" y="0" width="100%" height="100%" fill="white" /> -->
+				<!-- <rect id="quad1" x="54%" y="4%" width="42%" height="42%" />
+				<rect id="quad2" x="4%" y="4%" width="42%" height="42%" />
+				<rect id="quad3" x="4%" y="54%" width="42%" height="42%" />
+				<rect id="quad4" x="54%" y="54%" width="42%" height="42%" />
+				<rect id="q1a" x="54%" y="25%" width="21%" height="21%" />
+				<rect id="q2a" x="4%" y="25%" width="21%" height="21%" />
+				<rect id="q2b" x="25%" y="25%" width="21%" height="21%" />
+				<rect id="q3a" x="4%" y="54%" width="21%" height="21%" />
+				<rect id="q3b" x="4%" y="75%" width="21%" height="21%" />
+				<rect id="q3c" x="25%" y="75%" width="21%" height="21%" />
+				<rect id="q4a" x="54%" y="54%" width="21%" height="21%" />
+				<rect id="q4b" x="54%" y="75%" width="21%" height="21%" /> -->
+				<foreignObject id="canvasForeignObject-big-pic" x="0" y="0" width="0" height="0"><canvas id="big-pic-canvas"></canvas></foreignObject>
+
+				<!-- quad1: thirds -->
+				<line class="big-pic-line-ver" x1="68%" x2="68%" y1="4%" y2="46%" stroke="green" stroke-width="1%" />
+				<line class="big-pic-line-ver" x1="82%" x2="82%" y1="4%" y2="46%" stroke="green" stroke-width="1%" />
+				<line class="big-pic-line-hor" x1="54%" x2="96%" y1="18%" y2="18%" stroke="green" stroke-width="1%" />
+				<line class="big-pic-line-hor" x1="54%" x2="96%" y1="32%" y2="32%" stroke="green" stroke-width="1%" />
+
+				<!-- quad2: thirds -->
+				<line class="big-pic-line-ver" x1="18%" x2="18%" y1="4%" y2="46%" stroke="green" stroke-width="1%" />
+				<line class="big-pic-line-ver" x1="32%" x2="32%" y1="4%" y2="46%" stroke="green" stroke-width="1%" />
+				<line class="big-pic-line-hor" x1="4%" x2="46%" y1="18%" y2="18%" stroke="green" stroke-width="1%" />
+				<line class="big-pic-line-hor" x1="4%" x2="46%" y1="32%" y2="32%" stroke="green" stroke-width="1%" />
+
+				<!-- quad3: thirds -->
+				<line class="big-pic-line-ver" x1="18%" x2="18%" y1="54%" y2="96%" stroke="green" stroke-width="1%" />
+				<line class="big-pic-line-ver" x1="32%" x2="32%" y1="54%" y2="96%" stroke="green" stroke-width="1%" />
+				<line class="big-pic-line-hor" x1="4%" x2="46%" y1="68%" y2="68%" stroke="green" stroke-width="1%" />
+				<line class="big-pic-line-hor" x1="4%" x2="46%" y1="82%" y2="82%" stroke="green" stroke-width="1%" />
+
+				<!-- quad4: thirds -->
+				<line class="big-pic-line-ver" x1="68%" x2="68%" y1="54%" y2="96%" stroke="green" stroke-width="1%" />
+				<line class="big-pic-line-ver" x1="82%" x2="82%" y1="54%" y2="96%" stroke="green" stroke-width="1%" />
+				<line class="big-pic-line-hor" x1="54%" x2="96%" y1="68%" y2="68%" stroke="green" stroke-width="1%" />
+				<line class="big-pic-line-hor" x1="54%" x2="96%" y1="82%" y2="82%" stroke="green" stroke-width="1%" />
+
+				<!-- quad1 frame -->
+				<line class="big-pic-line-hor" x1="53.5%" x2="96.5%" y1="4%" y2="4%" stroke="green" stroke-width="1%" />
+				<line class="big-pic-line-hor" x1="53.5%" x2="96.5%" y1="46%" y2="46%" stroke="green" stroke-width="1%" />
+				<line class="big-pic-line-ver" x1="54%" x2="54%" y1="3.5%" y2="46.5%" stroke="green" stroke-width="1%" />
+				<line class="big-pic-line-ver" x1="96%" x2="96%" y1="3.5%" y2="46.5%" stroke="green" stroke-width="1%" />
+
+				<!-- quad2 frame -->
+				<line class="big-pic-line-hor" x1="3.5%" x2="46.5%" y1="4%" y2="4%" stroke="green" stroke-width="1%" />
+				<line class="big-pic-line-hor" x1="3.5%" x2="46.5%" y1="46%" y2="46%" stroke="green" stroke-width="1%" />
+				<line class="big-pic-line-ver" x1="4%" x2="4%" y1="3.5%" y2="46.5%" stroke="green" stroke-width="1%" />
+				<line class="big-pic-line-ver" x1="46%" x2="46%" y1="3.5%" y2="46.5%" stroke="green" stroke-width="1%" />
+
+				<!-- quad3 frame -->
+				<line class="big-pic-line-hor" x1="3.5%" x2="46.5%" y1="54%" y2="54%" stroke="green" stroke-width="1%" />
+				<line class="big-pic-line-hor" x1="3.5%" x2="46.5%" y1="96%" y2="96%" stroke="green" stroke-width="1%" />
+				<line class="big-pic-line-ver" x1="4%" x2="4%" y1="53.5%" y2="96.5%" stroke="green" stroke-width="1%" />
+				<line class="big-pic-line-ver" x1="46%" x2="46%" y1="53.5%" y2="96.5%" stroke="green" stroke-width="1%" />
+
+				<!-- quad4 frame -->
+				<line class="big-pic-line-hor" x1="53.5%" x2="96.5%" y1="54%" y2="54%" stroke="green" stroke-width="1%" />
+				<line class="big-pic-line-hor" x1="53.5%" x2="96.5%" y1="96%" y2="96%" stroke="green" stroke-width="1%" />
+				<line class="big-pic-line-ver" x1="54%" x2="54%" y1="53.5%" y2="96.5%" stroke="green" stroke-width="1%" />
+				<line class="big-pic-line-ver" x1="96%" x2="96%" y1="53.5%" y2="96.5%" stroke="green" stroke-width="1%" />
+
+				<!-- <circle id="big-pic-point-16" r="2%" cx="25%" cy="25%" fill="#888" />
+				<circle id="big-pic-point-15" r="2%" cx="25%" cy="25%" fill="#888" />
+				<circle id="big-pic-point-14" r="2%" cx="25%" cy="25%" fill="#888" />
+				<circle id="big-pic-point-13" r="2%" cx="25%" cy="25%" fill="#888" />
+				<circle id="big-pic-point-12" r="2%" cx="25%" cy="25%" fill="#888" />
+				<circle id="big-pic-point-11" r="2%" cx="25%" cy="25%" fill="#888" />
+				<circle id="big-pic-point-10" r="2%" cx="25%" cy="25%" fill="#888" />
+				<circle id="big-pic-point-9" r="2%" cx="25%" cy="25%" fill="#888" />
+				<circle id="big-pic-point-8" r="2%" cx="25%" cy="25%" fill="#888" />
+				<circle id="big-pic-point-7" r="2%" cx="25%" cy="25%" fill="#888" />
+				<circle id="big-pic-point-6" r="2%" cx="25%" cy="25%" fill="#888" />
+				<circle id="big-pic-point-5" r="2%" cx="25%" cy="25%" fill="#888" />
+				<circle id="big-pic-point-4" r="2%" cx="25%" cy="25%" fill="#888" />
+				<circle id="big-pic-point-3" r="2%" cx="25%" cy="25%" fill="#888" />
+				<circle id="big-pic-point-2" r="2%" cx="25%" cy="25%" fill="#888" /> -->
+				<!-- <circle id="big-pic-point-1" r="2%" cx="25%" cy="25%" fill="black" /> -->
+			</svg>
+			<text class="big-pic-label" x="30.1%" y="97%" text-anchor="middle" dominant-baseline="bottom" fill="blue" style="display:none">Cool</text>
+			<text class="big-pic-label" x="77.4%" y="97%" text-anchor="middle" dominant-baseline="bottom" fill="red" style="display:none">Warm</text>
+			<text class="big-pic-label big-pic-label-left" x="30.1%" y="97%" text-anchor="middle" dominant-baseline="bottom" fill="red" style="display:none">Warm</text>
+			<text class="big-pic-label big-pic-label-left" x="77.4%" y="97%" text-anchor="middle" dominant-baseline="bottom" fill="blue" style="display:none">Cool</text>
+		</svg>
+		<svg id="birhombic-pic" width="45vh" height="20vh" style="display:none">
+			<polygon id="br-green-background" />
+			<polygon id="br-gold-background" />
+			<polygon id="br-cerulean-background" />
+			<line id="br-red-line-1" />
+			<line id="br-red-line-2" />
+			<line id="br-red-line-3" />
+			<line id="br-red-line-4" />
+			<line id="br-red-line-5" />
+			<line id="br-red-line-6" />
+			<line id="br-red-line-7" />
+			<line id="br-green-line-1" />
+			<line id="br-green-line-2" />
+			<line id="br-green-line-3" />
+			<line id="br-green-line-4" />
+			<line id="br-green-line-5" />
+			<line id="br-green-line-6" />
+			<line id="br-green-line-7" />
+			<line id="br-green-line-8" />
+			<line id="br-green-line-9" />
+			<line id="br-blue-line-1" />
+			<line id="br-blue-line-2" />
+			<line id="br-blue-line-3" />
+			<line id="br-blue-line-4" />
+			<line id="br-blue-line-5" />
+			<line id="br-blue-line-6" />
+			<circle id="br-blue-corner-1" />
+			<circle id="br-blue-corner-2" />
+			<circle id="br-blue-corner-3" />
+			<circle id="br-blue-corner-4" />
+			<polygon id="br-hex-1" />
+			<polygon id="br-hex-2" />
+			<polygon id="br-hex-3" />
+			<text id="matrix-class-number-1" text-anchor="middle" dominant-baseline="middle" class="matrix-class-number">3</text>
+			<text id="matrix-class-number-2" text-anchor="middle" dominant-baseline="middle" class="matrix-class-number">D</text>
+			<text id="matrix-class-number-3" text-anchor="middle" dominant-baseline="middle" class="matrix-class-number">3</text>
+			<text id="matrix-class-number-4" text-anchor="middle" dominant-baseline="middle" class="matrix-class-number">1</text>
+			<text id="matrix-class-number-5" text-anchor="middle" dominant-baseline="middle" class="matrix-class-number">C</text>
+			<text id="matrix-class-number-6" text-anchor="middle" dominant-baseline="middle" class="matrix-class-number">R</text>
+			<text id="matrix-class-number-7" text-anchor="middle" dominant-baseline="middle" class="matrix-class-number">C</text>
+			<text id="matrix-class-number-8" text-anchor="middle" dominant-baseline="middle" class="matrix-class-number">R</text>
+			<text id="matrix-class-number-9" text-anchor="middle" dominant-baseline="middle" class="matrix-class-number">1</text>
+			<text id="matrix-class-number-10" text-anchor="middle" dominant-baseline="middle" class="matrix-class-number">1</text>
+			<text id="matrix-class-number-11" text-anchor="middle" dominant-baseline="middle" class="matrix-class-number">3</text>
+			<text id="matrix-class-number-12" text-anchor="middle" dominant-baseline="middle" class="matrix-class-number">D</text>
+			<text id="matrix-class-number-13" text-anchor="middle" dominant-baseline="middle" class="matrix-class-number">3</text>
+			<text id="matrix-class-number-14" text-anchor="middle" dominant-baseline="middle" class="matrix-class-number">D</text>
+			<text id="matrix-class-number-15" text-anchor="middle" dominant-baseline="middle" class="matrix-class-number">3</text>
+			<svg id="br-col-player">
+				<rect id="br-col-rect" opacity="0" />
+				<polygon id="br-col-player-poly" />
+			</svg>
+			<svg id="br-row-player">
+				<rect id="br-row-rect" opacity="0" />
+				<polygon id="br-row-player-poly" />
+			</svg>
+		</svg>
+		<svg id="temp-pic" width="20vh" height="20vh">
+			<foreignObject id="foreign-object-temp-pic" x="0" y="0" width="0" height="0"><canvas id="temp-pic-canvas"></canvas></foreignObject>
+			<circle id="temp-pic-point" r="0.7vh" cx="25%" cy="25%" fill="black" />
+		</svg>
+	</div>
+	<svg id="big-diagram" width="45vh" height="45vh" style="position:fixed;right:0;bottom:0">
+		<rect id="red-box"/>
+		<rect id="green-box"/>
+		<rect id="blue-box"/>
+		<line id="small-line-1"/>
+		<line id="small-line-2"/>
+		<line id="small-line-3"/>
+		<line id="small-line-4"/>
+		<line id="small-line-5"/>
+		<line id="small-line-6"/>
+		<line id="small-line-7"/>
+		<line id="small-line-8"/>
+		<line id="small-red-line-1"/>
+		<line id="small-red-line-2"/>
+		<line id="small-green-line-1"/>
+		<line id="small-green-line-2"/>
+		<line id="small-blue-line-1"/>
+		<line id="small-blue-line-2"/>
+		<circle id="small-corner"/>
+		<line id="exchange-boundary"/>
+		<line id="transferable-util-boundary"/>
+		<line id="line5-big"/>
+		<line id="line6-big"/>
+		<line id="line2-big"/>
+		<svg class="arrow" id="arrow3"><polygon id="arrow3-poly"/></svg>
+		<line id="line4-big"/>
+		<svg class="arrow" id="arrow4"><polygon id="arrow4-poly"/></svg>
+		<line id="line1-big"/>
+		<svg class="arrow" id="arrow1"><polygon id="arrow1-poly"/></svg>
+		<line id="line3-big"/>
+		<svg class="arrow" id="arrow2"><polygon id="arrow2-poly"/></svg>
+		<circle id="corner1-big"/>
+		<circle id="corner2-big"/>
+		<circle id="corner3-big"/>
+		<circle id="corner4-big"/>
+		<circle id="point1-big"/>
+		<circle id="point2-big"/>
+		<circle id="point3-big"/>
+		<circle id="point4-big"/>
+		<circle id="point5-big"/>
+		<circle id="disagreement-point"/>
+		<circle id="bargaining-returns-1"><title>Backstop returns</title></circle>
+		<circle id="bargaining-returns-2"><title>Shapley returns</title></circle>
+		<svg id="bargaining-returns-3">
+			<polygon id="bargaining-returns-3-poly"><title>Threat point returns</title></polygon>
+		</svg>
+		<svg id="bargaining-returns-4">
+			<polygon id="bargaining-returns-4-poly"><title>Coco returns</title></polygon>
+		</svg>
+		<line id="bargaining-line"/>
+		<text id="vertex-number-1" text-anchor="middle" dominant-baseline="middle" fill="white" font-size="12" font-weight="bold" />
+		<text id="vertex-number-2" text-anchor="middle" dominant-baseline="middle" fill="white" font-size="12" font-weight="bold" />
+		<text id="vertex-number-3" text-anchor="middle" dominant-baseline="middle" fill="white" font-size="12" font-weight="bold" />
+		<text id="vertex-number-4" text-anchor="middle" dominant-baseline="middle" fill="white" font-size="12" font-weight="bold" />
+		<!-- <line id="gold-bar-1"/>
+		<line id="gold-bar-2"/>
+		<line id="gold-bar-3"/>
+		<line id="gold-bar-4"/>
+		<line id="top-1-big"/>
+		<line id="top-2-big"/>
+		<line id="top-3-big"/>
+		<line id="left-1-big"/>
+		<line id="left-2-big"/>
+		<line id="left-3-big"/>
+		<line id="right-1-big"/>
+		<line id="right-2-big"/>
+		<line id="right-3-big"/>
+		<line id="bottom-1-big"/>
+		<line id="bottom-2-big"/>
+		<line id="bottom-3-big"/> -->
+	</svg>
+
+	<div style="display:flex; position:fixed">
+		<svg id="container" width="80vh" height="80vh">
+			<!-- <defs>
+				<linearGradient id="gradient1" x1="0" x2="0.2" y1="0" y2="0.2" spreadMethod="repeat">
+					<stop id="stop1" offset="0%" />
+					<stop id="stop2" offset="50%" />
+					<stop id="stop3" offset="100%" />
+				</linearGradient>
+				<linearGradient id="gradient2" x1="0" x2="0.2" y1="0" y2="0.2" spreadMethod="repeat">
+					<stop id="stop4" offset="0%" />
+					<stop id="stop5" offset="50%" />
+					<stop id="stop6" offset="100%" />
+				</linearGradient>
+				<marker id="arrow" markerWidth="4" markerHeight="2" refX="1" refY="1" orient="auto-start-reverse">
+					<path d="M 0 0 L 2 1 L 0 2 z" fill="black" />
+				</marker><marker id="blue-arrow" markerWidth="4" markerHeight="2" refX="1" refY="1" orient="auto-start-reverse">
+					<path d="M 0 0 L 2 1 L 0 2 z" fill="blue" />
+				</marker>
+			</defs> -->
+
+			<rect id="backdrop" />
+
+			<svg id="blue-lines">
+				<line class="tick" id="tick-1" />
+				<line class="tick" id="tick-2" />
+				<line class="tick" id="tick-3" />
+				<line class="tick" id="tick-4" />
+				<line class="tick" id="tick-5" />
+				<line class="tick" id="tick-6" />
+				<line class="tick" id="tick-7" />
+				<line class="tick" id="tick-8" />
+				<line class="tick" id="tick-9" />
+				<line class="tick" id="tick-10" />
+				<line class="tick" id="tick-11" />
+				<line class="tick" id="tick-12" />
+				<line class="tick" id="tick-13" />
+				<line class="tick" id="tick-14" />
+				<line class="tick" id="tick-15" />
+				<line class="tick" id="tick-16" />
+
+				<text id="row-label-left-1" text-anchor="middle" dominant-baseline="middle">1</text>
+				<text id="row-label-left-2" text-anchor="middle" dominant-baseline="middle">2</text>
+				<text id="row-label-left-3" text-anchor="middle" dominant-baseline="middle">3</text>
+				<text id="row-label-left-4" text-anchor="middle" dominant-baseline="middle">4</text>
+				<text id="row-label-left-5" text-anchor="middle" dominant-baseline="middle">5</text>
+				<text id="row-label-left-6" text-anchor="middle" dominant-baseline="middle">6</text>
+				<text id="row-label-right-1" text-anchor="middle" dominant-baseline="middle">1</text>
+				<text id="row-label-right-2" text-anchor="middle" dominant-baseline="middle">2</text>
+				<text id="row-label-right-3" text-anchor="middle" dominant-baseline="middle">3</text>
+				<text id="row-label-right-4" text-anchor="middle" dominant-baseline="middle">4</text>
+				<text id="row-label-right-5" text-anchor="middle" dominant-baseline="middle">5</text>
+				<text id="row-label-right-6" text-anchor="middle" dominant-baseline="middle">6</text>
+				<text id="col-label-top-1" text-anchor="middle" dominant-baseline="middle">1</text>
+				<text id="col-label-top-2" text-anchor="middle" dominant-baseline="middle">2</text>
+				<text id="col-label-top-3" text-anchor="middle" dominant-baseline="middle">3</text>
+				<text id="col-label-top-4" text-anchor="middle" dominant-baseline="middle">4</text>
+				<text id="col-label-top-5" text-anchor="middle" dominant-baseline="middle">5</text>
+				<text id="col-label-top-6" text-anchor="middle" dominant-baseline="middle">6</text>
+				<text id="col-label-bottom-1" text-anchor="middle" dominant-baseline="middle">1</text>
+				<text id="col-label-bottom-2" text-anchor="middle" dominant-baseline="middle">2</text>
+				<text id="col-label-bottom-3" text-anchor="middle" dominant-baseline="middle">3</text>
+				<text id="col-label-bottom-4" text-anchor="middle" dominant-baseline="middle">4</text>
+				<text id="col-label-bottom-5" text-anchor="middle" dominant-baseline="middle">5</text>
+				<text id="col-label-bottom-6" text-anchor="middle" dominant-baseline="middle">6</text>
+				<!-- <line class="blue-line" id="blue-line-1" />
+				<line class="blue-line" id="blue-line-2" />
+				<line class="blue-line" id="blue-line-3" />
+				<line class="blue-line" id="blue-line-4" /> -->
+				<circle id="blue-corner-2" r="10px" />
+				<circle id="blue-corner-1" r="10px" />
+				<circle id="blue-corner-3" r="10px" />
+				<circle id="blue-corner-4" r="10px" />
+				<circle id="blue-corner-5" r="10px" />
+				<svg id="red-semicircle" width="20" height="20" viewBox="0 0 20 20">
+					<path d="M 10,20 A 10,10 0 0,1 10,0 Z" />
+				</svg>
+				<svg id="blue-semicircle" width="20" height="20" viewBox="0 0 20 20">
+					<path d="M 10,20 A 10,10 0 0,1 10,0 Z" />
+				</svg>
+				<line class="category-segment-a" id="segment-row-1a" />
+				<line class="category-segment-a" id="segment-row-2a" />
+				<line class="category-segment-a" id="segment-row-3a" />
+				<line class="category-segment-a" id="segment-row-4a" />
+				<line class="category-segment-a" id="segment-row-5a" />
+				<line class="category-segment-a" id="segment-row-6a" />
+				<line class="category-segment-b" id="segment-row-1b" />
+				<line class="category-segment-b" id="segment-row-2b" />
+				<line class="category-segment-b" id="segment-row-3b" />
+				<line class="category-segment-b" id="segment-row-4b" />
+				<line class="category-segment-b" id="segment-row-5b" />
+				<line class="category-segment-b" id="segment-row-6b" />
+				<line class="category-segment-a" id="segment-col-1a" />
+				<line class="category-segment-a" id="segment-col-2a" />
+				<line class="category-segment-a" id="segment-col-3a" />
+				<line class="category-segment-a" id="segment-col-4a" />
+				<line class="category-segment-a" id="segment-col-5a" />
+				<line class="category-segment-a" id="segment-col-6a" />
+				<line class="category-segment-b" id="segment-col-1b" />
+				<line class="category-segment-b" id="segment-col-2b" />
+				<line class="category-segment-b" id="segment-col-3b" />
+				<line class="category-segment-b" id="segment-col-4b" />
+				<line class="category-segment-b" id="segment-col-5b" />
+				<line class="category-segment-b" id="segment-col-6b" />
+			</svg>
+
+			<svg id="whole-figure">
+				<!-- <rect id="region1" />
+				<rect id="region2a" />
+				<rect id="region2b" />
+				<rect id="region3a" />
+				<rect id="region3b" />
+				<rect id="region4" /> -->
+				<foreignObject id="canvasForeignObject" x="0" y="0" width="0" height="0"><canvas id="canvas"></canvas></foreignObject>
+				<line class="red-line-hor" id="red1" />
+				<line class="red-line-hor" id="red2" />
+				<line class="red-line-hor" id="red3" />
+				<line class="red-line-ver" id="red4" />
+				<line class="red-line-ver" id="red5" />
+				<line class="red-line-ver" id="red6" />
+				<line class="green-line-hor" id="green1" />
+				<line class="green-line-hor" id="green2" />
+				<line class="green-line-hor" id="green3" />
+				<line class="green-line-hor" id="green4" />
+				<line class="green-line-ver" id="green5" />
+				<line class="green-line-ver" id="green6" />
+				<line class="green-line-ver" id="green7" />
+				<line class="green-line-ver" id="green8" />
+				<circle class="pic-corner" id="green-corner1" r="0.3%" />
+				<circle class="pic-corner" id="green-corner2" r="0.3%" />
+				<circle class="pic-corner" id="green-corner3" r="0.3%" />
+				<circle class="pic-corner" id="green-corner4" r="0.3%" />
+				
+				<line class="boundary-line" id="boundary-line-1" />
+				<line class="boundary-line" id="boundary-line-2" />
+				<line class="boundary-line" id="boundary-line-3" />
+				<line class="boundary-line" id="boundary-line-4" />
+				<line class="boundary-line" id="boundary-line-5" />
+				<line class="boundary-line" id="boundary-line-6" />
+				<line class="boundary-line" id="boundary-line-7" />
+				<line class="boundary-line" id="boundary-line-8" />
+				<line class="boundary-line" id="boundary-line-9" />
+				<line class="boundary-line" id="boundary-line-10" />
+				<line class="boundary-line" id="boundary-line-11" />
+				<line class="boundary-line" id="boundary-line-12" />
+				<line class="boundary-line" id="boundary-line-13" />
+				<line class="boundary-line" id="boundary-line-14" />
+				<line class="boundary-line" id="boundary-line-15" />
+				<line class="boundary-line" id="boundary-line-16" />
+				<line class="boundary-line" id="boundary-line-17" />
+				<line class="boundary-line" id="boundary-line-18" />
+				<circle class="boundary-point" id="boundary-point-1" r="0.6%" />
+				<!-- <circle class="boundary-point" id="boundary-point-2" r="0.6%" /> -->
+				<circle class="boundary-point" id="boundary-point-3" r="0.6%" />
+				<circle class="boundary-point" id="boundary-point-4" r="0.6%" />
+				<circle class="boundary-point" id="boundary-point-5" r="0.6%" />
+				<!-- <circle class="boundary-point" id="boundary-point-6" r="0.6%" />
+				<circle class="boundary-point" id="boundary-point-7" r="0.6%" /> -->
+				<circle class="boundary-point" id="boundary-point-8" r="0.6%" />
+				<circle class="boundary-point" id="boundary-point-9" r="0.6%" />
+				<circle class="hotspot" id="hotspot-1" r="1.5%" />
+				<circle class="hotspot" id="hotspot-2" r="1.5%" />
+				<circle class="hotspot" id="hotspot-3" r="1.5%" />
+			</svg>
+
+			<svg id="edge-figure">
+				<line id="bar" class="edge-line" />
+				<!-- <line id="bar1" class="edge-line" />
+				<line id="bar2" class="edge-line" />
+				<line id="bar3" class="edge-line" />
+				<line id="bar4" class="edge-line" /> -->
+				<circle id="green-point1" fill="green" r="1%" />
+				<circle id="green-point2" fill="green" r="1%" />
+				<circle id="green-point3" fill="green" r="1%" />
+				<circle id="green-point4" fill="green" r="1%" />
+				<circle id="red-point1" fill="red" r="1%" />
+				<circle id="red-point2" fill="red" r="1%" />
+				<circle id="red-point3" fill="red" r="1%" />
+			</svg>
+
+			<svg id="diagram" width="11.43vh" height="11.43vh" x="0%" y="0%">
+				<rect id="diagram-box" width="100%" height="100%" fill="gray" opacity="50%"/>
+				<line id="line2"/>
+				<line id="line4"/>
+				<line id="line1"/>
+				<line id="line3"/>
+				<circle id="corner1"/>
+				<circle id="corner2"/>
+				<circle id="corner3"/>
+				<circle id="corner4"/>
+				<circle id="point1"/>
+				<circle id="point2"/>
+				<circle id="point3"/>
+				<circle id="point4"/>
+				<circle id="point5"/>
+			</svg>
+		</svg>
+
+		<!-- <div style="display:flex;flex-direction:column;position:relative;">
+			<input id="x2coord" type="range" min="0" max="6" step="0.01" value="3.5" style="writing-mode:vertical-lr;direction:rtl;">
+			<div id="x2-label">x<sub>2</sub></div>
+		</div>
+		<div style="display:flex;flex-direction:column;position:relative;">
+			<input id="b2coord" type="range" min="0" max="6" step="0.01" value="2" style="writing-mode:vertical-lr;direction:rtl;">
+			<div id="b2-label">b<sub>2</sub></div>
+		</div> -->
+		<svg id="legend">
+			<foreignObject id="legend-container" y="20px" width="30px" height="60vh"><canvas id="legend-canvas"></canvas></foreignObject>
+			<text id="legend-label-1" dominant-baseline="middle">0</text>
+			<text id="legend-label-2" dominant-baseline="middle">2</text>
+			<text id="legend-label-3" dominant-baseline="middle">4</text>
+			<text id="legend-label-4" dominant-baseline="middle">6</text>
+			<text id="legend-label-5" dominant-baseline="middle">9</text>
+			<text id="legend-label-6" dominant-baseline="middle">0</text>
+			<text id="legend-label-7" dominant-baseline="middle">1</text>
+			<text id="legend-label-8" dominant-baseline="middle">3</text>
+			<text id="legend-label-9" dominant-baseline="middle">5</text>
+			<text id="legend-label-10" dominant-baseline="middle">4</text>
+			<text id="legend-label-11" dominant-baseline="middle">2</text>
+			<text id="legend-label-12" dominant-baseline="middle">-2</text>
+		</svg>
+	</div>
+	<div id="nav-bar">
+		<div>
+			<button id="game-info-button" class="nav-button selected">Game info</button>
+			<button id="navigation-button" class="nav-button">Navigation</button>
+			<button id="view-modes-button" class="nav-button">Background</button>
+		</div>
+		<div>
+			<button id="controls-button" class="nav-button">Controls</button>
+			<button id="notable-games-button" class="nav-button">Notable Games</button>
+			<button id="advanced-settings-button" class="nav-button">Advanced Settings</button>
+		</div>
+	</div>
+	<!-- <div style="display:flex"><div id="x1-label">x<sub>1</sub></div>
+	<input id="x1coord" type="range" min="0" max="6" step="0.01" value="3.5"></div>
+	<div style="display:flex"><div id="b1-label">b<sub>1</sub></div>
+	<input id="b1coord" type="range" min="0" max="6" step="0.01" value="2"></div> -->
+	<div id="display-options">
+		<h2 style="padding:1vh 1vw">
+			<!-- <span id="zone"></span> - <span id="quadrant-label">Bad quadrant</span> -->
+			<br>
+			<span id="view-mode-label">Equilibrium view</span><span id="view-mode-label-2" style="color:#000096"></span>
+			<br>
+			<span id="current-returns"></span>
+			<span style="position:relative; left:3vw"><button id="toggle-player-button" onclick="toggle_player()" style="width:8vw; display:none">Toggle player</button></span>
+		</h2>
+		<table id="category-legend">
+			<tr>
+				<td><span style="display: inline-block; width: 12px; height: 12px; background-color: #0062A2;"></span> Helpless</td>
+				<td><span style="display: inline-block; width: 12px; height: 12px; background-color: #C3A730;"></span> Anxious</td>
+				<td><span style="display: inline-block; width: 12px; height: 12px; background-color: #C62229;"></span> Confident</td>
+			</tr>
+			<tr>
+				<td></td>
+				<td><span style="display: inline-block; width: 12px; height: 12px; background-color: #aaa;"></span> Undecided</td>
+				<td><span style="display: inline-block; width: 12px; height: 12px; background-color: black;"></span> Decided</td>
+			</tr>
+		</table>
+	</div>
+
+	<script src="game-theory.js"></script>
+</body>
+</html>
