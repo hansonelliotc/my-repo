@@ -2267,6 +2267,7 @@ function init() {
     const blueCorner3 = document.getElementById("blue-corner-3");
     const blueCorner4 = document.getElementById("blue-corner-4");
     const blueCorner5 = document.getElementById("blue-corner-5");
+    const blueCorner6 = document.getElementById("blue-corner-6");
     const redSemicircle = document.getElementById("red-semicircle");
     const blueSemicircle = document.getElementById("blue-semicircle");
     // blueLine1.style.stroke = "black";
@@ -2278,12 +2279,14 @@ function init() {
     blueCorner3.style.fill = "blue";
     blueCorner4.style.fill = "red";
     blueCorner5.style.fill = "red";
+    blueCorner6.style.fill = "blue";
     redSemicircle.style.fill = "red";
     blueSemicircle.style.fill = "blue";
     blueCorner2.style.display = "none";
     blueCorner3.style.display = "none";
     blueCorner4.style.display = "none";
     blueCorner5.style.display = "none";
+    blueCorner6.style.display = "none";
     redSemicircle.style.display = "none";
     blueSemicircle.style.display = "none";
 
@@ -5691,7 +5694,7 @@ function update() {
     }
 
     if (backgroundOutOfDate && (dimensions()[0] > 0 && dimensions()[1] > 0 || fixImageSize)) { //  && viewMode != 0
-        render_background(picWidth,picHeight,picPadding1,picPadding2);
+        render_background();
     }
 
     times.push(performance.now() - cur_time);
@@ -6331,12 +6334,13 @@ function changeCoords(e) {
         const blueCorner3 = document.getElementById("blue-corner-3");
         const blueCorner4 = document.getElementById("blue-corner-4");
         const blueCorner5 = document.getElementById("blue-corner-5");
+        const blueCorner6 = document.getElementById("blue-corner-6");
         // const blueLine1 = document.getElementById("blue-line-1");
         // const blueLine2 = document.getElementById("blue-line-2");
         // const blueLine3 = document.getElementById("blue-line-3");
         // const blueLine4 = document.getElementById("blue-line-4");
         const elements = document.elementsFromPoint(x,y);
-        if (!fixImageSize) {
+        // if (!fixImageSize) {
             if (elements.includes(blueCorner1)) {
                 draggingB1 = true; draggingB2 = true;
                 game.zone = 1;
@@ -6363,17 +6367,18 @@ function changeCoords(e) {
             // } else if (elements.includes(blueLine4)) {
             //     draggingB2 = true;
             // }
-        } else {
-            if (elements.includes(blueCorner1)) {
+        // } else {
+            if (elements.includes(blueCorner6)) {
                 draggingB2 = true;
             }
             if (elements.includes(blueCorner2)) {
                 draggingB1 = true;
             }
-        }
+        // }
     }
     if (draggingB1 || draggingB2) {
-        backgroundOutOfDate = true;
+        render_background();
+        // backgroundOutOfDate = true;
         const container = document.getElementById("container");
         const diagram = document.getElementById("diagram");
         if (draggingB1) {
@@ -6411,11 +6416,11 @@ function changeCoords(e) {
             }
         }
         if (fixImageSize) {
-            fixCoords();
+            // fixCoords();
             updateBlueLines();
-            if (diagramGrid) {
-                updateDiagramGrid();
-            }
+        }
+        if (diagramGrid) {
+            updateDiagramGrid();
         }
         return;
     }
@@ -7830,7 +7835,7 @@ function updateCanvas(lowRes = false) {
     const picHeight = fixImageSize ? container.height.baseVal.value - diagramWidth : (container.height.baseVal.value - diagramWidth)*dimensions()[1];
     const picPadding1 = game.zone_row == 0 ? diagramWidth/2 : container.width.baseVal.value-diagramWidth/2-picWidth;
     const picPadding2 = game.zone_col == 1 ? diagramWidth/2 : container.height.baseVal.value-diagramWidth/2-picHeight;
-    render_background(picWidth,picHeight,picPadding1,picPadding2,lowRes);
+    render_background(lowRes);
     updateBigPicCanvas(lowRes);
 }
 
@@ -7846,18 +7851,23 @@ function fixImage(alt) {
     num_games = x => 6;
 
     if (alt) {
+        const diagram = document.getElementById("diagram");
+        diagram.style.opacity = 0;
+
         diagramGrid = true;
         document.getElementById("fix-image-button-3").classList.add("selected");
         // diagram.style.opacity = 0;
         // updateDiagramGrid();
     } else {
+        const diagram = document.getElementById("diagram");
+        diagram.style.opacity = 1;
+
         diagramGrid = false;
         document.getElementById("fix-image-button-1").classList.add("selected");
         let element;
         while (element = document.querySelector(".clone")) {
             element.remove();
         }
-        diagram.style.opacity = 1;
     }
 }
 
@@ -8212,7 +8222,7 @@ function updateDiagramGrid() {
             //     new_game.coord_2 = 6;
         }
         for (let j = 0; j < 6; j += gap1) {
-            if (i == 6 - gap2 && j == 6 - gap1) break;
+            // if (i == 6 - gap2 && j == 6 - gap1) break;
             for (let k = 0; k < gap1; k++) {
                 // if ((j+k) % 2 == 0) {
                 //     let redLine = Math.round((new_game.coord_1+1)/2)*2-1;
@@ -8252,10 +8262,11 @@ function updateBlueLines() {
     const blueCorner3 = document.getElementById("blue-corner-3");
     const blueCorner4 = document.getElementById("blue-corner-4");
     const blueCorner5 = document.getElementById("blue-corner-5");
+    const blueCorner6 = document.getElementById("blue-corner-6");
     const redSemicircle = document.getElementById("red-semicircle");
     const blueSemicircle = document.getElementById("blue-semicircle");
-    const blueLineWidth = (containerWidth - diagramWidth)*dimensions()[0];
-    const blueLineHeight = (container.height.baseVal.value - diagramWidth)*dimensions()[1];
+    const blueLineWidth = Math.max((containerWidth - diagramWidth)*dimensions()[0],0);
+    const blueLineHeight = Math.max((container.height.baseVal.value - diagramWidth)*dimensions()[1],0);
     const blueLinePadding1 = game.zone_row == 0 ? diagramWidth/2 : containerWidth-diagramWidth/2-picWidth;
     const blueLinePadding2 = game.zone_col == 1 ? diagramWidth/2 : container.height.baseVal.value-diagramWidth/2-picHeight;
 
@@ -8279,20 +8290,32 @@ function updateBlueLines() {
         redSemicircle.style.display = "none";
         blueSemicircle.style.display = "none";
     } else {
-        if (dimensions()[0] > 0.1) {
+        if (dimensions()[0] > 0.1 || fixImageSize) {
+            if (!fixImageSize || game.zone_col == 1) display_mode = "";
+            else display_mode = "none";
             for (let i = 1; i <= 6; i++) {
                 const label_top = document.getElementById("col-label-top-"+i.toString());
                 label_top.setAttribute("x",picWidth*(i-0.5)/6 + picPadding1);
                 label_top.setAttribute("y",picPadding2 - blueLinePadding);
                 label_top.innerHTML = (i + game.offset + 3) % 6 + 1;
-                label_top.style.display = "";
+                label_top.style.display = display_mode;
             }
+            for (let i = 5; i <= 8; i++) {
+                const tick = document.getElementById("tick-" + i.toString());
+                tick.style.display = display_mode;
+            }
+            if (!fixImageSize || game.zone_col == 0) display_mode = "";
+            else display_mode = "none";
             for (let i = 1; i <= 6; i++) {
                 const label_bottom = document.getElementById("col-label-bottom-"+i.toString());
                 label_bottom.setAttribute("x",picWidth*(i-0.5)/6 + picPadding1);
                 label_bottom.setAttribute("y",picHeight + picPadding2 + blueLinePadding);
                 label_bottom.innerHTML = (i + game.offset + 3) % 6 + 1;
-                label_bottom.style.display = "";
+                label_bottom.style.display = display_mode;
+            }
+            for (let i = 1; i <= 4; i++) {
+                const tick = document.getElementById("tick-" + i.toString());
+                tick.style.display = display_mode;
             }
         } else {
             for (let i = 1; i <= 6; i++) {
@@ -8303,21 +8326,38 @@ function updateBlueLines() {
                 const label_bottom = document.getElementById("col-label-bottom-"+i.toString());
                 label_bottom.style.display = "none";
             }
+            for (let i = 1; i <= 8; i++) {
+                const tick = document.getElementById("tick-" + i.toString());
+                tick.style.display = "none";
+            }
         }
-        if (dimensions()[1] > 0.1) {
+        if (dimensions()[1] > 0.1 || fixImageSize) {
+            let display_mode;
+            if (!fixImageSize || game.zone_row == 0) display_mode = "";
+            else display_mode = "none";
             for (let i = 1; i <= 6; i++) {
                 const label_left = document.getElementById("row-label-left-"+i.toString());
                 label_left.setAttribute("x",picPadding1 - blueLinePadding);
                 label_left.setAttribute("y",picHeight*(i-0.5)/6 + picPadding2);
                 label_left.innerHTML = (1 + i - game.offset) % 6 + 1;
-                label_left.style.display = "";
+                label_left.style.display = display_mode;
             }
+            for (let i = 9; i <= 12; i++) {
+                const tick = document.getElementById("tick-" + i.toString());
+                tick.style.display = display_mode;
+            }
+            if (!fixImageSize || game.zone_row == 1) display_mode = "";
+            else display_mode = "none";
             for (let i = 1; i <= 6; i++) {
                 const label_right = document.getElementById("row-label-right-"+i.toString());
                 label_right.setAttribute("x",picWidth + picPadding1 + blueLinePadding);
                 label_right.setAttribute("y",picHeight*(i-0.5)/6 + picPadding2);
                 label_right.innerHTML = (1 + i - game.offset) % 6 + 1;
-                label_right.style.display = "";
+                label_right.style.display = display_mode;
+            }
+            for (let i = 13; i <= 16; i++) {
+                const tick = document.getElementById("tick-" + i.toString());
+                tick.style.display = display_mode;
             }
         } else {
             for (let i = 1; i <= 6; i++) {
@@ -8328,17 +8368,21 @@ function updateBlueLines() {
                 const label_right = document.getElementById("row-label-right-"+i.toString());
                 label_right.style.display = "none";
             }
+            for (let i = 9; i <= 16; i++) {
+                const tick = document.getElementById("tick-" + i.toString());
+                tick.style.display = "none";
+            }
         }
         // if (game.t1 > 3 && game.t2 > 3) game.zone = 3;
         // else if (game.t1 < 3 && game.t2 > 3) game.zone = 4;
         // else if (game.t1 > 3 && game.t2 < 3) game.zone = 2;
         // else if (game.t1 < 3 && game.t2 < 3) game.zone = 1;
-        blueCorner1.style.display = (game.zone == 1 || game.t1 == 3 && game.t2 == 3 || game.zone == 2 && game.t1 == 3 || game.zone == 4 && game.t2 == 3) ? "" : "none";
-        blueCorner3.style.display = (game.zone == 2 || game.t1 == 3 && game.t2 == 3 || game.zone == 1 && game.t1 == 3 || game.zone == 3 && game.t2 == 3) ? "" : "none";
-        blueCorner4.style.display = (game.zone == 3 || game.t1 == 3 && game.t2 == 3 || game.zone == 4 && game.t1 == 3 || game.zone == 2 && game.t2 == 3) ? "" : "none";
-        blueCorner5.style.display = (game.zone == 4 || game.t1 == 3 && game.t2 == 3 || game.zone == 3 && game.t1 == 3 || game.zone == 1 && game.t2 == 3) ? "" : "none";
-        redSemicircle.style.display = (game.zone == 2 || game.t1 == 3 && game.t2 == 3 || game.zone == 1 && game.t1 == 3 || game.zone == 3 && game.t2 == 3) ? "" : "none";
-        blueSemicircle.style.display = (game.zone == 4 || game.t1 == 3 && game.t2 == 3 || game.zone == 3 && game.t1 == 3 || game.zone == 1 && game.t2 == 3) ? "" : "none";
+        blueCorner1.style.display = (game.zone == 1 && !fixImageSize || game.t1 == 3 && game.t2 == 3 || game.zone == 2 && game.t1 == 3 || game.zone == 4 && game.t2 == 3) ? "" : "none";
+        blueCorner3.style.display = (game.zone == 2 && !fixImageSize || game.t1 == 3 && game.t2 == 3 || game.zone == 1 && game.t1 == 3 || game.zone == 3 && game.t2 == 3) ? "" : "none";
+        blueCorner4.style.display = (game.zone == 3 && !fixImageSize || game.t1 == 3 && game.t2 == 3 || game.zone == 4 && game.t1 == 3 || game.zone == 2 && game.t2 == 3) ? "" : "none";
+        blueCorner5.style.display = (game.zone == 4 && !fixImageSize || game.t1 == 3 && game.t2 == 3 || game.zone == 3 && game.t1 == 3 || game.zone == 1 && game.t2 == 3) ? "" : "none";
+        redSemicircle.style.display = (game.zone == 2 && !fixImageSize || game.t1 == 3 && game.t2 == 3 || game.zone == 1 && game.t1 == 3 || game.zone == 3 && game.t2 == 3) ? "" : "none";
+        blueSemicircle.style.display = (game.zone == 4 && !fixImageSize || game.t1 == 3 && game.t2 == 3 || game.zone == 3 && game.t1 == 3 || game.zone == 1 && game.t2 == 3) ? "" : "none";
         // blueLine1.style.display = (game.zone == 1 || game.zone == 4 || game.t1 == 3) ? "" : "none";
         // blueLine2.style.display = (game.zone == 3 || game.zone == 4 || game.t2 == 3) ? "" : "none";
         // blueLine3.style.display = (game.zone == 2 || game.zone == 3 || game.t1 == 3) ? "" : "none";
@@ -8472,23 +8516,45 @@ function updateBlueLines() {
     //     blueCorner1.style.cursor = "auto";
     // } else 
     if (fixImageSize) {
+        // blueCorner1.style.display = "none";
+        // blueCorner3.style.display = "none";
+        // blueCorner4.style.display = "none";
+        // blueCorner5.style.display = "none";
+        if (game.zone_col == 1) {
+            blueCorner2.cy.baseVal.value = picHeight + picPadding2 + blueLinePadding;
+            blueCorner6.cy.baseVal.value = blueLineHeight + blueLinePadding2 + blueLinePadding;
+        } else {
+            blueCorner2.cy.baseVal.value = picPadding2 - blueLinePadding;
+            blueCorner6.cy.baseVal.value = picHeight - blueLineHeight + blueLinePadding2 - blueLinePadding;
+        }
+        if (game.zone_row == 0) {
+            blueCorner6.cx.baseVal.value = picWidth + picPadding1 + blueLinePadding;
+            blueCorner2.cx.baseVal.value = blueLineWidth + blueLinePadding1 + blueLinePadding;
+        } else {
+            blueCorner6.cx.baseVal.value = picPadding1 - blueLinePadding;
+            blueCorner2.cx.baseVal.value = picWidth - blueLineWidth + blueLinePadding1 - blueLinePadding;
+        }
         blueCorner2.style.display = "";
-        blueCorner2.cx.baseVal.value = blueLineWidth + blueLinePadding1 + blueLinePadding;
-        blueCorner2.cy.baseVal.value = picHeight + picPadding2 + blueLinePadding;
-        if (dimensions()[0] == 1 && dimensions()[1] == 1) {
+        // blueCorner2.cx.baseVal.value = blueLineWidth + blueLinePadding1 + blueLinePadding;
+        // blueCorner2.cy.baseVal.value = picHeight + picPadding2 + blueLinePadding;
+        blueCorner6.style.display = "";
+        // blueCorner6.cy.baseVal.value = picHeight - blueLineHeight + blueLinePadding2 - blueLinePadding;
+        // blueCorner6.cx.baseVal.value = picWidth + picPadding1 + blueLinePadding;
+        // if (dimensions()[0] == 1 && dimensions()[1] == 1) {
             // blueLine1.style.cursor = "ew-resize";
             // blueLine2.style.cursor = "ns-resize";
-            blueCorner1.style.cursor = "all-scroll";
-        } else {
+        //     blueCorner1.style.cursor = "all-scroll";
+        // } else {
             // blueLine1.style.cursor = "auto";
             // blueLine2.style.cursor = "auto";
-            blueCorner1.style.cursor = "ns-resize";
-        }
+        //     blueCorner1.style.cursor = "ns-resize";
+        // }
     } else {
         blueCorner2.style.display = "none";
+        blueCorner6.style.display = "none";
         // blueLine1.style.cursor = "ew-resize";
         // blueLine2.style.cursor = "ns-resize";
-        blueCorner1.style.cursor = "all-scroll";
+        // blueCorner1.style.cursor = "all-scroll";
     }
 
     // update category segments
@@ -8500,7 +8566,7 @@ function updateBlueLines() {
         if (dimensions()[0] > 0.1) {
             row_segment_a.setAttribute("x1",picWidth*(i-1)/6 + picPadding1);
             row_segment_a.setAttribute("x2",picWidth*i/6 + picPadding1 + (i == 6 ? 0 : 1));
-            if (game.zone_col == 1) {
+            if (game.zone_col == 0) {
                 row_segment_a.setAttribute("y1",picHeight + picPadding2 + blueLinePadding + cat_segment_padding);
                 row_segment_a.setAttribute("y2",picHeight + picPadding2 + blueLinePadding + cat_segment_padding);
             } else {
@@ -8521,7 +8587,7 @@ function updateBlueLines() {
             
             row_segment_b.setAttribute("x1",picWidth*(i-1)/6 + picPadding1);
             row_segment_b.setAttribute("x2",picWidth*i/6 + picPadding1 + (i == 6 ? 0 : 1));
-            if (game.zone_col == 1) {
+            if (game.zone_col == 0) {
                 row_segment_b.setAttribute("y1",picHeight + picPadding2 + blueLinePadding + cat_segment_padding + 5);
                 row_segment_b.setAttribute("y2",picHeight + picPadding2 + blueLinePadding + cat_segment_padding + 5);
             } else {
@@ -8548,7 +8614,7 @@ function updateBlueLines() {
         if (dimensions()[1] > 0.1) {
             col_segment_a.setAttribute("y1",picHeight*(i-1)/6 + picPadding2);
             col_segment_a.setAttribute("y2",picHeight*i/6 + picPadding2 + (i == 6 ? 0 : 1));
-            if (game.zone_row == 0) {
+            if (game.zone_row == 1) {
                 col_segment_a.setAttribute("x1",picWidth + picPadding1 + blueLinePadding + cat_segment_padding);
                 col_segment_a.setAttribute("x2",picWidth + picPadding1 + blueLinePadding + cat_segment_padding);
             } else {
@@ -8569,7 +8635,7 @@ function updateBlueLines() {
             
             col_segment_b.setAttribute("y1",picHeight*(i-1)/6 + picPadding2);
             col_segment_b.setAttribute("y2",picHeight*i/6 + picPadding2 + (i == 6 ? 0 : 1));
-            if (game.zone_row == 0) {
+            if (game.zone_row == 1) {
                 col_segment_b.setAttribute("x1",picWidth + picPadding1 + blueLinePadding + cat_segment_padding + 5);
                 col_segment_b.setAttribute("x2",picWidth + picPadding1 + blueLinePadding + cat_segment_padding + 5);
             } else {
@@ -8855,6 +8921,9 @@ function hideGame() {
 }
 
 function more_games() {
+    const diagram = document.getElementById("diagram");
+    diagram.style.opacity = 0;
+
     diagramGrid = true;
     for (let elt of document.getElementsByClassName("show-diagrams")) {
         elt.classList.remove("selected");
@@ -8876,9 +8945,6 @@ function more_games() {
         fixImageSize = false;
         backgroundOutOfDate = true;
     }
-
-    const diagram = document.getElementById("diagram");
-    diagram.style.opacity = 1;
 }
 
 function updateLegend() {
@@ -9892,7 +9958,15 @@ function dimensions() {
     }
 }
 
-function render_background(picWidth,picHeight,picPadding1,picPadding2,low_res) {
+function render_background(low_res) {
+    const container = document.getElementById("container");
+    const diagram = document.getElementById("diagram");
+    const diagramWidth = diagram.width.baseVal.value;
+    const picWidth = fixImageSize ? container.width.baseVal.value - diagramWidth : (container.width.baseVal.value - diagramWidth)*dimensions()[0];
+    const picHeight = fixImageSize ? container.height.baseVal.value - diagramWidth : (container.height.baseVal.value - diagramWidth)*dimensions()[1];
+    const picPadding1 = game.zone_row == 0 ? diagramWidth/2 : container.width.baseVal.value-diagramWidth/2-picWidth;
+    const picPadding2 = game.zone_col == 1 ? diagramWidth/2 : container.height.baseVal.value-diagramWidth/2-picHeight;
+
     // res = 1 denotes full resolution. Use smaller values to decrease the resolution.
     const foreignObject = document.getElementById("canvasForeignObject");
     const canvas = document.getElementById("canvas");
