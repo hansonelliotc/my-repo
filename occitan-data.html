@@ -9,11 +9,11 @@
 </head>
 <body>
     <svg id="pic" width="100vh" height="100vh" style="position:fixed;display:flex;left:0;top:0"></svg>
-	<div id="body" style="position:fixed;left:105vh;top:20vh">
+	<div id="body" style="position:absolute;left:105vh;top:15vh">
 		<h1 id="header"></h1>
 	</div>
-    <div id="poet-list" style="position:absolute;right:5vw;top:5vh">
-		<div style="display:flex">
+    <div class="scrollable" id="poet-list" style="position:fixed;right:5vw;top:5vh">
+		<!-- <div style="display:flex">
 			<select id="x-axis" style="width:50%">
 				<option value="none">x-axis</option>
 				<option value="1">1</option>
@@ -80,10 +80,13 @@
 				<option value="29">29</option>
 				<option value="30">30</option>
 			</select>
-		</div>
+		</div> -->
+		<button id="toggle-button" onclick="toggle()">Switch to clusters</button>
+		<br>
 		<input id="text-input" type="text" placeholder="search for a poet or poem">
 	</div>
-    <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+	<script src="https://unpkg.com/mathjs@15.2.0/lib/browser/math.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 	<script src="https://cdn.jsdelivr.net/npm/papaparse@5.5.4/papaparse.min.js"></script>
 	<script src="occitan-data.js"></script>
 </body>
