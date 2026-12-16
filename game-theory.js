@@ -2258,8 +2258,8 @@ function init() {
     corner4.r.baseVal.value = lineWidth*width/2;
 
     // Initialize blue lines
-    // const blueLine1 = document.getElementById("blue-line-1");
-    // const blueLine2 = document.getElementById("blue-line-2");
+    const blueLine1 = document.getElementById("blue-line-1");
+    const blueLine2 = document.getElementById("blue-line-2");
     // const blueLine3 = document.getElementById("blue-line-3");
     // const blueLine4 = document.getElementById("blue-line-4");
     const blueCorner1 = document.getElementById("blue-corner-1");
@@ -2270,8 +2270,8 @@ function init() {
     const blueCorner6 = document.getElementById("blue-corner-6");
     const redSemicircle = document.getElementById("red-semicircle");
     const blueSemicircle = document.getElementById("blue-semicircle");
-    // blueLine1.style.stroke = "black";
-    // blueLine2.style.stroke = "black";
+    blueLine1.style.stroke = "black";
+    blueLine2.style.stroke = "black";
     // blueLine3.style.stroke = "black";
     // blueLine4.style.stroke = "black";
     blueCorner1.style.fill = "blue";
@@ -8253,8 +8253,8 @@ function updateBlueLines() {
     const picPadding1 = game.zone_row == 0 ? diagramWidth/2 : containerWidth-diagramWidth/2-picWidth;
     const picPadding2 = game.zone_col == 1 ? diagramWidth/2 : container.height.baseVal.value-diagramWidth/2-picHeight;
 
-    // const blueLine1 = document.getElementById("blue-line-1");
-    // const blueLine2 = document.getElementById("blue-line-2");
+    const blueLine1 = document.getElementById("blue-line-1");
+    const blueLine2 = document.getElementById("blue-line-2");
     // const blueLine3 = document.getElementById("blue-line-3");
     // const blueLine4 = document.getElementById("blue-line-4");
     const blueCorner1 = document.getElementById("blue-corner-1");
@@ -8415,6 +8415,7 @@ function updateBlueLines() {
         redSemicircle.y.baseVal.value = picPadding2 - blueLinePadding - 10;
         blueSemicircle.x.baseVal.value = picWidth + picPadding1 + blueLinePadding - 10;
         blueSemicircle.y.baseVal.value = blueLineHeight + picPadding2 + blueLinePadding - 10;
+        // blueLine1.x1.baseVal.value = 
 
         
         // update the ticks
@@ -8520,19 +8521,40 @@ function updateBlueLines() {
         // blueCorner3.style.display = "none";
         // blueCorner4.style.display = "none";
         // blueCorner5.style.display = "none";
+        // blueLine1.x1.baseVal.value = picWidth + picPadding1 + blueLinePadding;
         if (game.zone_col == 1) {
             blueCorner2.cy.baseVal.value = picHeight + picPadding2 + blueLinePadding;
             blueCorner6.cy.baseVal.value = blueLineHeight + blueLinePadding2 + blueLinePadding;
+            blueLine1.y1.baseVal.value = picHeight + picPadding2 + blueLinePadding;
+            blueLine1.y2.baseVal.value = picHeight + picPadding2 + blueLinePadding;
+            blueLine2.y1.baseVal.value = picPadding2 - blueLinePadding;
+            blueLine2.y2.baseVal.value = blueLineHeight + blueLinePadding2 + blueLinePadding;
+            blueCorner6.style.fill = "red";
         } else {
             blueCorner2.cy.baseVal.value = picPadding2 - blueLinePadding;
             blueCorner6.cy.baseVal.value = picHeight - blueLineHeight + blueLinePadding2 - blueLinePadding;
+            blueLine1.y1.baseVal.value = picPadding2 - blueLinePadding;
+            blueLine1.y2.baseVal.value = picPadding2 - blueLinePadding;
+            blueLine2.y1.baseVal.value = picHeight + picPadding2 + blueLinePadding;
+            blueLine2.y2.baseVal.value = picHeight - blueLineHeight + blueLinePadding2 - blueLinePadding;
+            blueCorner6.style.fill = "blue";
         }
         if (game.zone_row == 0) {
             blueCorner6.cx.baseVal.value = picWidth + picPadding1 + blueLinePadding;
             blueCorner2.cx.baseVal.value = blueLineWidth + blueLinePadding1 + blueLinePadding;
+            blueLine2.x1.baseVal.value = picWidth + picPadding1 + blueLinePadding;
+            blueLine2.x2.baseVal.value = picWidth + picPadding1 + blueLinePadding;
+            blueLine1.x1.baseVal.value = picPadding1 - blueLinePadding;
+            blueLine1.x2.baseVal.value = blueLineWidth + blueLinePadding1 + blueLinePadding;
+            blueCorner2.style.fill = "blue";
         } else {
             blueCorner6.cx.baseVal.value = picPadding1 - blueLinePadding;
             blueCorner2.cx.baseVal.value = picWidth - blueLineWidth + blueLinePadding1 - blueLinePadding;
+            blueLine2.x1.baseVal.value = picPadding1 - blueLinePadding;
+            blueLine2.x2.baseVal.value = picPadding1 - blueLinePadding;
+            blueLine1.x1.baseVal.value = picWidth + picPadding1 + blueLinePadding;
+            blueLine1.x2.baseVal.value = picWidth - blueLineWidth + blueLinePadding1 - blueLinePadding;
+            blueCorner2.style.fill = "red";
         }
         blueCorner2.style.display = "";
         // blueCorner2.cx.baseVal.value = blueLineWidth + blueLinePadding1 + blueLinePadding;
@@ -10661,3 +10683,7 @@ function toggle_player() {
 // scale picture with relative scale (?)
 // hide the ticks when the picture is small
 // toggle player should change the selected button
+
+// show 16 polar degenerate games?
+
+// collect figures (probably 20+)
