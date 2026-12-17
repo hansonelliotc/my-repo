@@ -283,7 +283,7 @@ function showPoet(poet) {
         button.classList.add("selected");
         // button.style.color = colors[index];
     }
-    document.getElementById("header").innerHTML = poets[poet];
+    document.getElementById("header").innerHTML = poets[poet] + ": " + poet_names[poet];
     // document.getElementById("header").innerHTML = selectedPoets.filter(x => x !== null).map((x) => '<span style="color:'+colors[selectedPoets.indexOf(x)]+'">'+poets[x]+"</span>").join(", ");
     if (index == 0) {
         let clusters = [];
@@ -481,7 +481,7 @@ function showNearestNeighbors(x) {
     }
     const sorted_clusters = cluster_distances.toSorted();
     const cluster_list = document.createElement("p");
-    for (let i = 0; i < 15; i++) {
+    for (let i = 0; i < 20; i++) {
         const span = document.createElement("span");
         span.classList.add("neighbor");
         const other_cluster = cluster_distances.indexOf(sorted_clusters[i])+1;
@@ -503,7 +503,7 @@ function showNearestNeighbors(x) {
             }
         });
         cluster_list.appendChild(span);
-        if (i != 14) cluster_list.append(", ");
+        if (i != 19) cluster_list.append(", ");
         // if (i == 4 || i == 9) cluster_list.appendChild(document.createElement("br"));
     }
     body.appendChild(cluster_list);
@@ -753,7 +753,7 @@ function show_cluster(cluster,exact) {
     }
     const sorted_clusters = cluster_distances.toSorted();
     const cluster_list = document.createElement("p");
-    for (let i = 1; i < 16; i++) {
+    for (let i = 1; i <= 20; i++) {
         const span = document.createElement("span");
         span.classList.add("neighbor");
         const other_cluster = cluster_distances.indexOf(sorted_clusters[i])+1;
@@ -780,7 +780,7 @@ function show_cluster(cluster,exact) {
             }
         });
         cluster_list.appendChild(span);
-        if (i != 15) cluster_list.append(", ");
+        if (i != 20) cluster_list.append(", ");
         // if (i % 5 == 0) cluster_list.appendChild(document.createElement("br"));
     }
     body.appendChild(cluster_list);
