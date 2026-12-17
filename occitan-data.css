@@ -3,7 +3,8 @@ button {
     background-color:#eee;
     border:none;
     width:15vw;
-    height:25px;
+    /* height:25px; */
+    padding: 5px 0;
 }
 
 #text-input {

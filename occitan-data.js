@@ -129,7 +129,6 @@ function init() {
     const dataX = json.data.map(poem => poem.UMAP1);
     const dataY = json.data.map(poem => poem.UMAP2);
     numPoems = dataX.length;
-    selectedPoems = Array(numPoems).fill(null);
 
     const minX = Math.min(...dataX);
     const maxX = Math.max(...dataX);
@@ -145,7 +144,8 @@ function init() {
         newPoint.setAttribute("r",3);
         newPoint.setAttribute("fill",defaultColor);
         // const color = colorFunction(sigmoid(dataNorms[i]));
-        const color = colorFunction((dataNorms[i]-minNorm)/(maxNorm-minNorm));
+        // const color = colorFunction((dataNorms[i]-minNorm)/(maxNorm-minNorm));
+        const color = [204,204,204];
         // const color = colorFunction(dataE[i]);
         newPoint.setAttribute("fill",`rgb(${color[0]},${color[1]},${color[2]})`);
         newPoint.setAttribute("cx",picWidth*(dataX[i]-minX)/(maxX-minX)+picPadding);
@@ -184,6 +184,19 @@ function init() {
         newButton.classList.add("button");
         newButton.addEventListener("click",()=>{
             showPoet(i);
+        });
+        // list all poems by this poet
+        const poems = [];
+        for (let j = 0; j < json.data.length; j++) {
+            if (json.data[j].poet_1 == poets[i] || json.data[j].poet_2 == poets[i] || json.data[j].poet_3 == poets[i] || json.data[j].poet_4 == poets[i]) {
+                poems.push(j);
+            }
+        }
+        newButton.addEventListener("mouseenter",()=>{
+            show_preview(poems);
+        });
+        newButton.addEventListener("mouseleave",()=>{
+            hide_preview(poems);
         });
         newDiv.appendChild(newButton);
         document.getElementById("poet-list").appendChild(newDiv);
@@ -292,11 +305,7 @@ function showPoet(poet) {
             p.addEventListener("mouseenter", () => {
                 for (let j = 0; j < numPoems; j++) {
                     if (json.data[j]["cluster"] == Number(tally_array[i][0])) {
-                        if (json.data[j]["poet_1"] == poets[poet] || json.data[j]["poet_2"] == poets[poet] || json.data[j]["poet_3"] == poets[poet] || json.data[j]["poet_4"] == poets[poet]) {
-                            document.getElementById("point"+j).setAttribute("fill","purple");
-                        } else {
-                            document.getElementById("point"+j).setAttribute("fill","blue");
-                        }
+                        document.getElementById("point"+j).setAttribute("fill","black");
                         d3.select("#point"+j).raise();
                     }
                 }
@@ -306,6 +315,7 @@ function showPoet(poet) {
                     if (json.data[j]["cluster"] == tally_array[i][0]) {
                         if (json.data[j]["poet_1"] == poets[poet] || json.data[j]["poet_2"] == poets[poet] || json.data[j]["poet_3"] == poets[poet] || json.data[j]["poet_4"] == poets[poet]) {
                             document.getElementById("point"+j).setAttribute("fill","red");
+                            d3.select("#point"+j).raise();
                         } else {
                             document.getElementById("point"+j).setAttribute("fill",defaultColor);
                         }
@@ -324,8 +334,8 @@ function showPoet(poet) {
                 if (json.data[poem]["cluster"] == tally_array[i][0]) {
                     if (count != 0) {
                         list.append(", ");
-                        if (count % 5 == 0)
-                            list.appendChild(document.createElement("br"));
+                        // if (count % 5 == 0)
+                            // list.appendChild(document.createElement("br"));
                     }
                     const poem_link = document.createElement("span");
                     poem_link.innerHTML = json.data[poem]["id"];
@@ -414,7 +424,7 @@ function showNearestNeighbors(x) {
     to_poet.addEventListener("mouseenter", () => {
         for (let j = 0; j < numPoems; j++) {
             if ((json.data[j]["poet_1"] == poets[poet] || json.data[j]["poet_2"] == poets[poet] || json.data[j]["poet_3"] == poets[poet] || json.data[j]["poet_4"] == poets[poet]) && j != x) {
-                document.getElementById("point"+j).setAttribute("fill",dark_gray);
+                document.getElementById("point"+j).setAttribute("fill","black");
                 d3.select("#point"+j).raise();
             }
         }
@@ -480,7 +490,7 @@ function showNearestNeighbors(x) {
         span.addEventListener("mouseenter", () => {
             for (let i = 0; i < numPoems; i++) {
                 if (json.data[i]["cluster"] == other_cluster && i != x) {
-                    document.getElementById("point"+i).setAttribute("fill",dark_gray);
+                    document.getElementById("point"+i).setAttribute("fill","black");
                     d3.select("#point"+i).raise();
                 }
             }
@@ -494,7 +504,7 @@ function showNearestNeighbors(x) {
         });
         cluster_list.appendChild(span);
         if (i != 14) cluster_list.append(", ");
-        if (i == 4 || i == 9) cluster_list.appendChild(document.createElement("br"));
+        // if (i == 4 || i == 9) cluster_list.appendChild(document.createElement("br"));
     }
     body.appendChild(cluster_list);
 }
@@ -633,6 +643,7 @@ function show_cluster(cluster,exact) {
     if (exact !== undefined) {
         exact_clusters = exact;
     }
+    console.log(exact_clusters);
 
     const body = document.getElementById("body");
     // body.style.position = "fixed";
@@ -668,10 +679,10 @@ function show_cluster(cluster,exact) {
             // color = [255,0,0];
             // d3.select("#point"+i).raise();
         }
-        if (!exact_clusters) {
-            let color = colorFunction(1 - (distances[i] - min)/(cutoff - min));
-            point.setAttribute("fill", `rgb(${color[0]},${color[1]},${color[2]})`);
-        }
+        // if (!exact_clusters) {
+        //     let color = colorFunction(1 - (distances[i] - min)/(cutoff - min));
+        //     point.setAttribute("fill", `rgb(${color[0]},${color[1]},${color[2]})`);
+        // }
     }
     selectedPoems = poems;
 
@@ -692,7 +703,7 @@ function show_cluster(cluster,exact) {
     document.getElementById("header").innerHTML = "Cluster " + cluster;
     // const labels = ["Closest: ", "Second closest: ", "Third closest: ", "Fourth closest: ", "Fifth closest: ", "Sixth closest: ", "Seventh closest: ", "Eighth closest: ", "Ninth closest: "];
     poems.sort((a,b) => distances[a] - distances[b]);
-    for (let i = 0; i < 21 && i < poems.length; i++) {
+    for (let i = 0; i < 30 && i < poems.length; i++) {
         // const poem = distances.indexOf(sorted_array[i]);
         const poem = poems[i];
         const point = document.getElementById("point"+poem);
@@ -705,22 +716,23 @@ function show_cluster(cluster,exact) {
         });
         p.addEventListener("mouseleave", () => {
             let color;
-            if (exact_clusters) {
+            // if (exact_clusters) {
                 if (json.data[poem]['cluster'] == cluster) color = [255,0,0];
                 else color = [204,204,204];
-            } else {
-                color = colorFunction(1 - (distances[poem] - min)/(cutoff - min));
-            }
+            // } else {
+            //     color = colorFunction(1 - (distances[poem] - min)/(cutoff - min));
+            // }
             point.setAttribute("fill", `rgb(${color[0]},${color[1]},${color[2]})`)
         });
         p.classList.add("neighbor");
         body.appendChild(p);
-        if (i != 20 && i != poems.length - 1) body.append(", ");
-        if (i % 3 == 2) body.appendChild(document.createElement("br"));
+        if (i != 29 && i != poems.length - 1) body.append(", ");
+        // if (i % 3 == 2) body.appendChild(document.createElement("br"));
     }
-    if (poems.length > 21) {
+    if (poems.length > 30) {
+        body.appendChild(document.createElement("br"));
         const p = document.createElement("span");
-        p.innerHTML = "+" + (poems.length - 21) + " more poems";
+        p.innerHTML = "+" + (poems.length - 30) + " more poems";
         body.appendChild(p);
     }
 
@@ -759,8 +771,9 @@ function show_cluster(cluster,exact) {
             for (let i = 0; i < numPoems; i++) {
                 if (json.data[i]["cluster"] == other_cluster) {
                     let color;
-                    if (exact_clusters) color = [204,204,204];
-                    else color = colorFunction(1 - (distances[i] - min)/(cutoff - min));
+                    // if (exact_clusters)
+                        color = [204,204,204];
+                    // else color = colorFunction(1 - (distances[i] - min)/(cutoff - min));
                     document.getElementById("point"+i).setAttribute("fill", `rgb(${color[0]},${color[1]},${color[2]})`);
                     d3.select("#point"+i).lower();
                 }
@@ -768,22 +781,22 @@ function show_cluster(cluster,exact) {
         });
         cluster_list.appendChild(span);
         if (i != 15) cluster_list.append(", ");
-        if (i % 5 == 0) cluster_list.appendChild(document.createElement("br"));
+        // if (i % 5 == 0) cluster_list.appendChild(document.createElement("br"));
     }
     body.appendChild(cluster_list);
 
     // add buttons
-    const button1 = document.createElement("button");
-    const button2 = document.createElement("button");
-    button1.innerHTML = "Show proximity to center";
-    button2.innerHTML = "Show members of cluster";
-    button1.addEventListener("click", () => show_cluster(cluster,false));
-    button2.addEventListener("click", () => show_cluster(cluster,true));
-    if (!exact_clusters) button1.classList.add("selected");
-    else button2.classList.add("selected");
-    body.appendChild(document.createElement("br"));
-    body.appendChild(button2);
-    body.appendChild(button1);
+    // const button1 = document.createElement("button");
+    // const button2 = document.createElement("button");
+    // button1.innerHTML = "Show proximity to center";
+    // button2.innerHTML = "Show members of cluster";
+    // button1.addEventListener("click", () => show_cluster(cluster,false));
+    // button2.addEventListener("click", () => show_cluster(cluster,true));
+    // if (!exact_clusters) button1.classList.add("selected");
+    // else button2.classList.add("selected");
+    // body.appendChild(document.createElement("br"));
+    // body.appendChild(button2);
+    // body.appendChild(button1);
 }
 
 function toggle() {
@@ -805,6 +818,19 @@ function toggle() {
             if (selectedCluster == i) {
                 newButton.classList.add("selected");
             }
+            // list all poems in this cluster
+            let poems = [];
+            for (let j = 0; j < numPoems; j++) {
+                if (json.data[j]['cluster'] == i) {
+                    poems.push(j);
+                }
+            }
+            newButton.addEventListener("mouseenter",()=>{
+                show_preview(poems);
+            });
+            newButton.addEventListener("mouseleave",()=>{
+                hide_preview(poems);
+            });
             newDiv.appendChild(newButton);
             document.getElementById("poet-list").appendChild(newDiv);
         }
@@ -822,8 +848,44 @@ function toggle() {
             if (selectedPoets[0] == i) {
                 newButton.classList.add("selected");
             }
+            // list all poems by this poet
+            const poems = [];
+            for (let j = 0; j < json.data.length; j++) {
+                if (json.data[j].poet_1 == poets[i] || json.data[j].poet_2 == poets[i] || json.data[j].poet_3 == poets[i] || json.data[j].poet_4 == poets[i]) {
+                    poems.push(j);
+                }
+            }
+            newButton.addEventListener("mouseenter",()=>{
+                show_preview(poems);
+            });
+            newButton.addEventListener("mouseleave",()=>{
+                hide_preview(poems);
+            });
             newDiv.appendChild(newButton);
             document.getElementById("poet-list").appendChild(newDiv);
         }
+    }
+}
+
+function show_preview(poems) {
+    for (let i = 0; i < poems.length; i++) {
+        const point = document.getElementById("point"+poems[i]);
+        let color = [0,0,0];
+        point.setAttribute("fill", `rgb(${color[0]},${color[1]},${color[2]})`);
+        d3.select("#point"+poems[i]).raise();
+    }
+}
+
+function hide_preview(poems) {
+    for (let i = 0; i < poems.length; i++) {
+        const point = document.getElementById("point"+poems[i]);
+        let color = [204,204,204];
+        point.setAttribute("fill", `rgb(${color[0]},${color[1]},${color[2]})`);
+    }
+    for (let i = 0; i < selectedPoems.length; i++) {
+        const point = document.getElementById("point"+selectedPoems[i]);
+        let color = [255,0,0];
+        point.setAttribute("fill", `rgb(${color[0]},${color[1]},${color[2]})`);
+        d3.select("#point"+selectedPoems[i]).raise();
     }
 }
