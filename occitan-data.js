@@ -448,7 +448,7 @@ function showNearestNeighbors(x) {
     for (let i = 1; i < 10; i++) {
         const point = document.getElementById("point"+neighbors[i]);
         const p = document.createElement("p");
-        p.innerHTML = labels[i-1] + json.data[neighbors[i]].id + " (" + distances[neighbors[i]].toFixed(4) + ")";
+        p.innerHTML = labels[i-1] + json.data[neighbors[i]].id + "&nbsp;(" + distances[neighbors[i]].toFixed(4) + ")";
         p.addEventListener("click", () => showNearestNeighbors(neighbors[i]));
         p.addEventListener("mouseenter", () => {
             point.setAttribute("fill", "black");
@@ -485,7 +485,7 @@ function showNearestNeighbors(x) {
         const span = document.createElement("span");
         span.classList.add("neighbor");
         const other_cluster = cluster_distances.indexOf(sorted_clusters[i])+1;
-        span.innerHTML = other_cluster.toString() + " (" + sorted_clusters[i].toFixed(4) + ")";
+        span.innerHTML = other_cluster.toString() + "&nbsp;(" + sorted_clusters[i].toFixed(4) + ")";
         span.addEventListener("click", () => show_cluster(other_cluster));
         span.addEventListener("mouseenter", () => {
             for (let i = 0; i < numPoems; i++) {
@@ -708,7 +708,7 @@ function show_cluster(cluster,exact) {
         const poem = poems[i];
         const point = document.getElementById("point"+poem);
         const p = document.createElement("span");
-        p.innerHTML = json.data[poem].id + " (" + distances[poem].toFixed(4) + ")";
+        p.innerHTML = json.data[poem].id + "&nbsp;(" + distances[poem].toFixed(4) + ")";
         p.addEventListener("click", () => showNearestNeighbors(poem));
         p.addEventListener("mouseenter", () => {
             point.setAttribute("fill", "black");
@@ -757,7 +757,7 @@ function show_cluster(cluster,exact) {
         const span = document.createElement("span");
         span.classList.add("neighbor");
         const other_cluster = cluster_distances.indexOf(sorted_clusters[i])+1;
-        span.innerHTML = other_cluster.toString() + " (" + sorted_clusters[i].toFixed(4) + ")";
+        span.innerHTML = other_cluster.toString() + "&nbsp;(" + sorted_clusters[i].toFixed(4) + ")";
         span.addEventListener("click", () => show_cluster(other_cluster));
         span.addEventListener("mouseenter", () => {
             for (let i = 0; i < numPoems; i++) {
